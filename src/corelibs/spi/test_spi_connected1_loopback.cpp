@@ -23,6 +23,10 @@ SPIClass *spi = &SPI;
 // Setup and teardown methods for the test suite
 static void spi_test_suite_setup() {
     spi->begin();
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    // Set default SPI settings.
+    spi->beginTransaction(arduino::SPISettings(1000000, MSBFIRST, SPI_MODE0));
+    #endif
 }
 
 static void spi_test_suite_teardown() {
@@ -60,6 +64,12 @@ TEST_IFX(spi_connected1_loopback, test_spi_mode_configuration) {
     TEST_ASSERT_EQUAL_HEX16_MESSAGE(testDataWord, receivedData, "SPI transfer word failed");
 
     spi->endTransaction();
+
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    // Reset SPI so the new mode and bit order take effect.
+    spi->end();
+    spi->begin();
+    #endif
 
     arduino::SPISettings testSettings2(1000000, LSBFIRST, SPI_MODE3);
     spi->beginTransaction(testSettings2);
