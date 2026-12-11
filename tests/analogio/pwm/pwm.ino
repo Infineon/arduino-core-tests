@@ -1,14 +1,18 @@
-#include "config.h"
 #include "ottu.hpp"
 #include <Arduino.h>
+
+/* Include default board configuration */
+#if !defined(PWM_PIN_OUTPUT) || \
+    !defined(PWM_PIN_FEEDBACK)
+#include "config.h"
+#endif
 
 #define TRACE_OUTPUT
 #define TOLERANCE_DUTY_CYCLE 5.0f
 #define TOLERANCE_FREQUENCY 10.0f
-#define PWM_PIN_OUTPUT TEST_PIN_DIGITAL_IO_OUTPUT
-#define PWM_PIN_FEEDBACK TEST_PIN_DIGITAL_IO_INPUT
 #define MEASUREMENT_CYCLES 100
 #define MEASUREMENT_TIMEOUT_MS 5000
+#define PWM_FREQUENCY_HZ 500
 
 volatile bool measurement_active = false;
 volatile bool measurement_complete = false;
