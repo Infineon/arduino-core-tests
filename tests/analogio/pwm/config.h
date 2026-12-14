@@ -8,8 +8,8 @@
 #define PWM_PIN_OUTPUT 3
 #define PWM_PIN_FEEDBACK 2
 #elif defined(KIT_XMC47_RELAX)
-#define PWM_PIN_OUTPUT 48 // P14.9 (Pin 29) on X1 header
-#define PWM_PIN_FEEDBACK A0
+#define PWM_PIN_OUTPUT 3
+#define PWM_PIN_FEEDBACK 2
 #define EXTENDED_FEATURES 1 // Enable extended features for KIT_XMC47_RELAX
 #endif // KIT_XMC47_RELAX
 
