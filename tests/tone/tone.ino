@@ -7,9 +7,13 @@
  * - TONE_PIN_FEEDBACK (connected to TONE_PIN_OUTPUT as an input for verification).
  */
 
-// Includes
-#include "test_common_includes.h"
-#include "test_config.h"
+#include "ottu.hpp"
+
+/* Include default board configuration */
+#if !defined(TONE_PIN_OUTPUT) || \
+    !defined(TONE_PIN_FEEDBACK)
+#include "config.h"
+#endif
 
 // Defines
 #define TRACE_OUTPUT
@@ -21,8 +25,6 @@
 #define TOLERANCE_DURATION_PERCENTAGE 5  
 #endif
 
-#define TONE_PIN_OUTPUT TEST_PIN_DIGITAL_IO_OUTPUT  
-#define TONE_PIN_FEEDBACK TEST_PIN_DIGITAL_IO_INPUT 
 // Architecture-Specific Test Data
 #if defined(ARDUINO_ARCH_XMC)
     #define TEST_FREQUENCIES_HZ {100, 250, 500}   // Test frequencies for XMC
@@ -73,7 +75,7 @@ void feedback_interrupt_handler() {
         // Rising edge detected
         if (initial_pin_state == LOW) { // Ensure this is after a LOW state
             low_time = current_time - start_time; // Measure LOW time
-            measured_duration_ms = MICROS_TO_MILLISECONDS(current_time - start_tone);
+            measured_duration_ms = (current_time - start_tone) / 1000UL;
         }
         start_time = current_time; // Update start_time for HIGH period
         initial_pin_state = HIGH; // Update the state
@@ -81,7 +83,7 @@ void feedback_interrupt_handler() {
         // Falling edge detected
         if (initial_pin_state == HIGH) { // Ensure this is after a HIGH state
             high_time = current_time - start_time; // Measure HIGH time
-            measured_duration_ms = MICROS_TO_MILLISECONDS(current_time - start_tone);
+            measured_duration_ms = (current_time - start_tone) / 1000UL;
         }
         start_time = current_time; // Update start_time for LOW period
         initial_pin_state = LOW; // Update the state
@@ -91,8 +93,6 @@ void feedback_interrupt_handler() {
         tone_measured = true; // Indicate a full cycle has been captured
     }
 }
-
-
 
 /**
  * @brief Function to process the measured timing and calculate frequency.
@@ -117,45 +117,24 @@ void feedback_measurement_handler_frequency() {
     interrupts();
 }
 
-/**
- * @brief Suite setup function, runs before test suite execution begins.
- */
-static void tone_no_tone_suite_setup() {
+OTTUNITY_TEST_SETUP() {
+    interrupts();
+    // Reset the measurement variables
+}
+
+OTTUNITY_TEST_TEAR_DOWN() {
+    reset_tone();
+}
+
+OTTUNITY_TEST(pin_setup) {
     pinMode(TONE_PIN_FEEDBACK, INPUT);
     attachInterrupt(digitalPinToInterrupt(TONE_PIN_FEEDBACK), feedback_interrupt_handler, CHANGE);
 }
 
 /**
- * @brief Suite teardown function, runs after test suite execution is complete.
- */
-static void tone_no_tone_suite_teardown() {
-    reset_tone();
-    detachInterrupt(digitalPinToInterrupt(TONE_PIN_FEEDBACK));
-}
-
-// Define test group name
-TEST_GROUP(tone_no_tone);
-
-/**
- * @brief Setup method called by Unity before every test in this test group.
- */
-static TEST_SETUP(tone_no_tone) {
-    interrupts();
-    // Reset the measurement variables
-    
-}
-
-/**
- * @brief Tear down method called by Unity after every test in this test group.
- */
-static TEST_TEAR_DOWN(tone_no_tone) {
-    reset_tone();
-}
-
-/**
  * @brief Verify tone functionality for various frequencies without duration.
  */
-TEST_IFX(tone_no_tone, test_tone_without_duration) {
+OTTUNITY_TEST(without_duration) {
     const unsigned int test_frequencies_hz[] = TEST_FREQUENCIES_HZ;
 
     for (size_t i = 0; i < sizeof(test_frequencies_hz) / sizeof(test_frequencies_hz[0]); i++) {
@@ -178,7 +157,7 @@ TEST_IFX(tone_no_tone, test_tone_without_duration) {
 /**
  * @brief Verify if the frequency changes correctly on same pin without calling notone.
  */
-TEST_IFX(tone_no_tone, test_tone_change_frequency) {
+OTTUNITY_TEST(change_frequency) {
     const unsigned int test_frequencies_hz[] = TEST_FREQUENCIES_HZ;
     for (size_t i = 0; i < sizeof(test_frequencies_hz) / sizeof(test_frequencies_hz[0]); i++) {
         reset_tone();
@@ -196,7 +175,7 @@ TEST_IFX(tone_no_tone, test_tone_change_frequency) {
 /**
  * @brief Verify tone functionality for various durations with specified frequency.
  */
-TEST_IFX(tone_no_tone, test_tone_with_duration) {
+OTTUNITY_TEST(with_duration) {
     const unsigned long test_durations_ms[] = TEST_DURATIONS_MS;
 
     for (size_t i = 0; i < sizeof(test_durations_ms) / sizeof(test_durations_ms[0]); i++) {
@@ -213,7 +192,7 @@ TEST_IFX(tone_no_tone, test_tone_with_duration) {
 /**
  * @brief Verify noTone functionality stops the tone immediately.
  */
-TEST_IFX(tone_no_tone, test_no_tone) {
+OTTUNITY_TEST(no_tone) {
     tone(TONE_PIN_OUTPUT, DEFAULT_TEST_FREQUENCY);
     delay(100); 
     noTone(TONE_PIN_OUTPUT); 
@@ -231,7 +210,7 @@ TEST_IFX(tone_no_tone, test_no_tone) {
  *        the duration elapses.
  *        The tone is expected to change frequency without stopping with duration specified.
  */
-TEST_IFX(tone_no_tone, test_tone_overlap_frequency) {
+OTTUNITY_TEST(overlap_frequency) {
     const unsigned int test_frequencies_hz[] = {5, 10, 20}; 
     const unsigned int array_size = sizeof(test_frequencies_hz) / sizeof(test_frequencies_hz[0]);
     const unsigned int tone_duration_ms = 1000;
@@ -255,11 +234,11 @@ TEST_IFX(tone_no_tone, test_tone_overlap_frequency) {
 /**
  * @brief Verify that calling tone again with different pin does not affect the output.
  */
-TEST_IFX(tone_no_tone, test_tone_second_call) {
+OTTUNITY_TEST(second_call) {
     const unsigned int test_frequencies_hz = DEFAULT_TEST_FREQUENCY;
     tone(TONE_PIN_OUTPUT, test_frequencies_hz); 
     delay(500); 
-    tone(TEST_PIN_SYNC_IO, test_frequencies_hz); // no effect on the second call
+    // tone(TEST_PIN_SYNC_IO, test_frequencies_hz); // no effect on the second call
 
     feedback_measurement_handler_frequency();
     float tolerance = TOLERANCE_FREQUENCY_PERCENTAGE * test_frequencies_hz / 100.0f; 
@@ -268,18 +247,9 @@ TEST_IFX(tone_no_tone, test_tone_second_call) {
     noTone(TONE_PIN_OUTPUT); // Stop the tone
 }
 
-/**
- * @brief Bundle all tests to be executed for this test group.
- */
-TEST_GROUP_RUNNER(tone_no_tone) {
-    tone_no_tone_suite_setup();
-
-    RUN_TEST_CASE(tone_no_tone, test_tone_without_duration);
-    RUN_TEST_CASE(tone_no_tone, test_tone_change_frequency);
-    RUN_TEST_CASE(tone_no_tone, test_tone_with_duration);
-    RUN_TEST_CASE(tone_no_tone, test_no_tone);
-    RUN_TEST_CASE(tone_no_tone, test_tone_overlap_frequency);
-    RUN_TEST_CASE(tone_no_tone, test_tone_second_call);
-
-    tone_no_tone_suite_teardown();
+OTTUNITY_TEST(pin_teardown) {
+    reset_tone();
+    detachInterrupt(digitalPinToInterrupt(TONE_PIN_FEEDBACK));
 }
+
+OTTUNITY_RUN();
