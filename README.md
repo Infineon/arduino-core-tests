@@ -23,7 +23,7 @@ The following tests are available in this repository:
 | Analog I/O              | [analogio](tests/analogio) |
 | Analog ADC              | [analogio/adc](tests/analogio/adc) |
 | External Interrupts     | [interrupts](tests/interrupts) |
-| Tone                    | |
+| Tone                    | [tone](tests/tone) |
 | Pulse                   | |
 | Time                    | |
 | **[CAN](https://github.com/arduino/ArduinoCore-API/blob/master/api/HardwareCAN.h)**| [can](tests/can) |
