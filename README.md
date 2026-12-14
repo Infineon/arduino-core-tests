@@ -25,7 +25,7 @@ The following tests are available in this repository:
 | External Interrupts     | [interrupts](tests/interrupts) |
 | Tone                    | |
 | Pulse                   | |
-| Time                    | |
+| Time                    | [time](tests/time) |
 | **[CAN](https://github.com/arduino/ArduinoCore-API/blob/master/api/HardwareCAN.h)**| [can](tests/can) |
 | CAN | [can/single](tests/can/single) | 
 | SPI                     | |
