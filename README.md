@@ -26,6 +26,7 @@ The following tests are available in this repository:
 | Tone                    | [tone](tests/tone) |
 | Pulse                   | |
 | Time                    | [time](tests/time) |
+| Random                  | [random](tests/random) |
 | **[CAN](https://github.com/arduino/ArduinoCore-API/blob/master/api/HardwareCAN.h)**| [can](tests/can) |
 | CAN | [can/single](tests/can/single) | 
 | SPI                     | |
