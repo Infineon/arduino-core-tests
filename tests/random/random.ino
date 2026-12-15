@@ -16,6 +16,7 @@ static bool number_tracker[MAX_VALUE];
  *          random number generators (RNGs), as a good RNG should produce numbers that are uniformly 
  *          distributed across the entire rang
  */
+OTTUNITY_TEST(random_max_frequency_distribution) {
     const int NUM_BINS = 10;        // Divide the range into 10 bins for frequency distribution
     int frequency[NUM_BINS] = {0};  // Array to count occurrences in each bin
     float expected_count = (float)NUM_SAMPLES / NUM_BINS;  // Expected count per bin
