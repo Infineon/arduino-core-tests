@@ -1,14 +1,6 @@
-// std includes
-
-// test includes
-#include "test_common_includes.h"
-
-// project includes
+#include "ottu.hpp"
 #include <Wire.h>
 
-// defines
-
-// variables
 const static uint8_t slaveAddress = 8U;
 const static uint8_t slaveIncrement = 10U;
 const static uint8_t masterIncrement = 1U;
@@ -20,31 +12,6 @@ static uint8_t globalQuantity = 8U;
 static uint8_t masterData[globalQuantityMax] = {0};
 
 static TwoWire *master = nullptr;
-
-
-// Method invoked before a test suite is run.
-static void wire_connected2_masterpingpong_suite_setup() {
-    master = &Wire;
-
-    master->begin();
-}
-
-// Method invoked after a test suite is run.
-static void wire_connected2_masterpingpong_suite_teardown() { master->end(); }
-
-// define test group name
-TEST_GROUP(wire_connected2_masterpingpong);
-TEST_GROUP(wire_connected2_masterpingpong_internal);
-
-// Setup method called by Unity before every individual test defined for this test group.
-static TEST_SETUP(wire_connected2_masterpingpong_internal) {
-    for (uint8_t count = 0; count < globalQuantity; ++count) {
-        masterData[count] = 0;
-    }
-}
-
-// Tear down method called by Unity after every individual test defined for this test group.
-static TEST_TEAR_DOWN(wire_connected2_masterpingpong_internal) {}
 
 static bool masterSend(const uint8_t *data, const uint8_t quantity) {
     master->beginTransmission(slaveAddress);
@@ -86,11 +53,11 @@ static void IIC_pingPong(uint8_t quantity, uint8_t iterations) {
     for (uint8_t loop = 0; loop < iterations; ++loop) {
         TEST_ASSERT_TRUE(masterSend(masterData, quantity));
 
-#ifdef TRACE_OUTPUT
+        #ifdef TRACE_OUTPUT
 
         printArray("\nMaster send", masterData, quantity);
 
-#endif
+        #endif
 
         for (uint8_t i = 0; i < quantity; ++i) {
             masterDataCopy[i] = masterData[i] + slaveIncrement;
@@ -98,11 +65,11 @@ static void IIC_pingPong(uint8_t quantity, uint8_t iterations) {
 
         TEST_ASSERT_TRUE(masterReceive(masterData, quantity));
 
-#ifdef TRACE_OUTPUT
+        #ifdef TRACE_OUTPUT
 
         printArray("\nMaster received", masterData, quantity);
 
-#endif
+        #endif
 
         TEST_ASSERT_EQUAL_UINT8_ARRAY(masterDataCopy, masterData, quantity);
 
@@ -112,7 +79,19 @@ static void IIC_pingPong(uint8_t quantity, uint8_t iterations) {
     }
 }
 
-TEST_IFX(wire_connected2_masterpingpong_internal, checkPingPong) {
+OTTUNITY_TEST_SETUP() {
+    for (uint8_t count = 0; count < globalQuantity; ++count) {
+        masterData[count] = 0;
+    }
+}
+
+OTTUNITY_TEST(controller_begin) {
+    master = &Wire;
+
+    master->begin();
+}
+
+OTTUNITY_TEST(check_ping_pong) {
     // TODO: Loop over different amounts of data, clock frequencies and other parameters !
     // Must set variable globalQuantity identically in slave and master ! This can be done by
     // communicating that value from master to slave, thereby allowing for a more dynamic behaviour.
@@ -121,15 +100,8 @@ TEST_IFX(wire_connected2_masterpingpong_internal, checkPingPong) {
     IIC_pingPong(8, 15);
 }
 
-static TEST_GROUP_RUNNER(wire_connected2_masterpingpong_internal) {
-    RUN_TEST_CASE(wire_connected2_masterpingpong_internal, checkPingPong);
+OTTUNITY_TEST(controller_end) {
+    master->end();
 }
 
-// Bundle all tests to be executed for this test group
-TEST_GROUP_RUNNER(wire_connected2_masterpingpong) {
-    wire_connected2_masterpingpong_suite_setup();
-
-    RUN_TEST_GROUP(wire_connected2_masterpingpong_internal);
-
-    wire_connected2_masterpingpong_suite_teardown();
-}
+OTTUNITY_RUN();
