@@ -1,7 +1,13 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#if defined(ARDUINO_KIT_PSE84_AI)
+#if defined(CY8CKIT_062S2_AI)
+#define TEST_PIN_PULSE 5
+#define TEST_PIN_SYNC_IO 4
+#elif defined(CY8CPROTO_063_BLE)
+#define TEST_PIN_PULSE 30
+#define TEST_PIN_SYNC_IO 27
+#elif defined(ARDUINO_KIT_PSE84_AI)
 #define TEST_PIN_PULSE 3
 #define TEST_PIN_SYNC_IO 2
 #endif 
