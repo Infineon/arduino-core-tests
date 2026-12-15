@@ -1,14 +1,6 @@
-// std includes
-
-// test includes
-#include "test_common_includes.h"
-
-// project includes
+#include "ottu.hpp"
 #include <Wire.h>
 
-// defines
-
-// variables
 const static uint8_t slaveAddress = 8U;
 const static uint8_t slaveIncrement = 10U;
 
@@ -50,7 +42,7 @@ static void slaveRequestEventIIC() {
 }
 
 // Method invoked before a test suite is run.
-static void wire_connected2_slavepingpong_suite_setup() {
+OTTUNITY_TEST(peripheral_begin) {
     slave = &Wire;
 
     slave->begin(slaveAddress);
@@ -58,23 +50,9 @@ static void wire_connected2_slavepingpong_suite_setup() {
     slave->onRequest(slaveRequestEventIIC);
 }
 
-// Method invoked after a test suite is run.
-static void wire_connected2_slavepingpong_suite_teardown() {
-    // slave->end(); // TODO: Why can end() not be called here without disrupting the execution ?
-}
 
-// define test group name
-TEST_GROUP(wire_connected2_slavepingpong);
-TEST_GROUP(wire_connected2_slavepingpong_internal);
-
-// Setup method called by Unity before every individual test defined for this test group.
-static TEST_SETUP(wire_connected2_slavepingpong_internal) {}
-
-// Tear down method called by Unity after every individual test defined for this test group.
-static TEST_TEAR_DOWN(wire_connected2_slavepingpong_internal) {}
-
-TEST_IFX(wire_connected2_slavepingpong_internal, checkPingPong) {
-#ifdef TRACE_OUTPUT
+OTTUNITY_TEST(check_ping_pong)  {
+    #ifdef TRACE_OUTPUT
 
     printArray("\nslaveData", slaveData, globalQuantity);
     printArray("howManyCopy", howManyCopy, globalQuantity);
@@ -86,7 +64,7 @@ TEST_IFX(wire_connected2_slavepingpong_internal, checkPingPong) {
     Serial.println(bytesWrittenCopy);
     Serial.flush();
 
-#endif
+    #endif
 
     for (uint8_t i = 0; i < globalQuantity; ++i) {
         TEST_ASSERT_EQUAL_UINT8(globalQuantity, howManyCopy[i]);
@@ -100,15 +78,9 @@ TEST_IFX(wire_connected2_slavepingpong_internal, checkPingPong) {
     TEST_ASSERT_EQUAL_UINT8(globalQuantity, bytesWrittenCopy);
 }
 
-static TEST_GROUP_RUNNER(wire_connected2_slavepingpong_internal) {
-    RUN_TEST_CASE(wire_connected2_slavepingpong_internal, checkPingPong);
+OTTUNITY_TEST(peripheral_end) {
+    // slave->end(); // TODO: Why can end() not be called here without disrupting the execution ?
 }
 
-// Bundle all tests to be executed for this test group
-TEST_GROUP_RUNNER(wire_connected2_slavepingpong) {
-    wire_connected2_slavepingpong_suite_setup();
 
-    RUN_TEST_GROUP(wire_connected2_slavepingpong_internal);
-
-    wire_connected2_slavepingpong_suite_teardown();
-}
+OTTUNITY_RUN();
