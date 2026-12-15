@@ -10,10 +10,19 @@
 #define TRACE_OUTPUT
 #define TOLERANCE_DUTY_CYCLE 5.0f
 #define TOLERANCE_FREQUENCY 10.0f
-#define MEASUREMENT_CYCLES 100
-#define MEASUREMENT_TIMEOUT_MS 5000
+// The measurement window scales with the expected frequency: one cycle every
+// MEASUREMENT_CYCLE_DIVIDER Hz, bounded so that slow signals (e.g. 1 Hz) do not
+// take minutes and fast signals (e.g. 50 kHz) do not overflow the counters.
+#define MEASUREMENT_CYCLE_DIVIDER 5
+#define MEASUREMENT_MIN_CYCLES 2
+#define MEASUREMENT_MAX_CYCLES 10000
+#define MEASUREMENT_TIMEOUT_MARGIN_MS 2000
+
+// Some cores (e.g. PSoC6) already define a different default frequency
+#undef PWM_FREQUENCY_HZ
 #define PWM_FREQUENCY_HZ 500
 
+volatile uint32_t measurement_cycles = 0;
 volatile bool measurement_active = false;
 volatile bool measurement_complete = false;
 volatile bool rising_seen = false;
@@ -27,6 +36,10 @@ volatile uint32_t measured_cycles = 0;
 
 volatile float measured_duty_cycle_percentage = 0.0;
 volatile float measured_frequency_hz = 0.0;
+
+#if defined(EXTENDED_FEATURES)
+static const float test_pwm_frequencies[] = {1, 50, 5000, 50000};
+#endif
 
 /**
  * @brief Interrupt handler for the PWM feedback pin.
@@ -44,7 +57,7 @@ void feedback_interrupt_handler() {
         if (rising_seen && falling_seen) {
             total_high_time += high_time;
             measured_cycles++;
-            if (measured_cycles == MEASUREMENT_CYCLES) {
+            if (measured_cycles == measurement_cycles) {
                 elapsed_time = current_time - first_rising_time;
                 measurement_active = false;
                 measurement_complete = true;
@@ -67,9 +80,22 @@ void feedback_interrupt_handler() {
 
 /**
  * @brief Measure the average duty cycle and frequency over complete cycles.
+ * @param expected_hz Expected PWM frequency, used to size the measurement
+ * window and its timeout.
  */
-void feedback_measurement_handler() {
+void feedback_measurement_handler(float expected_hz = PWM_FREQUENCY_HZ) {
+    uint32_t cycles = (uint32_t)(expected_hz / MEASUREMENT_CYCLE_DIVIDER);
+    if (cycles < MEASUREMENT_MIN_CYCLES) {
+        cycles = MEASUREMENT_MIN_CYCLES;
+    } else if (cycles > MEASUREMENT_MAX_CYCLES) {
+        cycles = MEASUREMENT_MAX_CYCLES;
+    }
+    // Two extra cycles account for the partial first cycle and a restart.
+    uint32_t timeout_ms = (uint32_t)((cycles + 2) * 1000.0f / expected_hz) +
+                          MEASUREMENT_TIMEOUT_MARGIN_MS;
+
     noInterrupts();
+    measurement_cycles = cycles;
     measurement_complete = false;
     rising_seen = false;
     falling_seen = false;
@@ -80,7 +106,7 @@ void feedback_measurement_handler() {
 
     uint32_t started_at = millis();
     while (!measurement_complete &&
-           (uint32_t)(millis() - started_at) < MEASUREMENT_TIMEOUT_MS) {
+           (uint32_t)(millis() - started_at) < timeout_ms) {
     }
 
     noInterrupts();
@@ -94,7 +120,7 @@ void feedback_measurement_handler() {
     TEST_ASSERT_TRUE_MESSAGE(period_sum > 0, "Invalid PWM measurement period");
 
     measured_duty_cycle_percentage = (float)high_sum * 100.0f / period_sum;
-    measured_frequency_hz = (float)MEASUREMENT_CYCLES * 1000000.0f / period_sum;
+    measured_frequency_hz = (float)cycles * 1000000.0f / period_sum;
 }
 
 OTTUNITY_TEST_SETUP() {
@@ -103,10 +129,10 @@ OTTUNITY_TEST_SETUP() {
                     feedback_interrupt_handler, CHANGE);
 
     interrupts();
-#if defined(EXTENDED_FEATURES)
+    #if defined(EXTENDED_FEATURES)
     setAnalogWriteFrequency(PWM_PIN_OUTPUT,
                             PWM_FREQUENCY_HZ); // set back to default fz
-#endif
+    #endif
     delay(1000);
 }
 
@@ -117,37 +143,37 @@ OTTUNITY_TEST_TEAR_DOWN() {
 OTTUNITY_TEST(set_fz) {
     // Set the frequency followed by a analogWrite
     analogWriteResolution(16);
-#if defined(EXTENDED_FEATURES)
+    #if defined(EXTENDED_FEATURES)
     setAnalogWriteFrequency(PWM_PIN_OUTPUT, 100);
-#endif
+    #endif
     delay(1000);
     // 32767 for 50% duty cycle
     analogWrite(PWM_PIN_OUTPUT, 32767);
     delay(1000);
-    feedback_measurement_handler();
-#if defined(EXTENDED_FEATURES)
+    #if defined(EXTENDED_FEATURES)
+    feedback_measurement_handler(100);
     TEST_ASSERT_FLOAT_WITHIN(TOLERANCE_FREQUENCY, 100, measured_frequency_hz);
-#endif
-    TEST_ASSERT_FLOAT_WITHIN(TOLERANCE_FREQUENCY, 500, measured_frequency_hz);
 
-#if defined(EXTENDED_FEATURES)
-    // Frequency array in test_config.h
     for (size_t i = 0;
          i < sizeof(test_pwm_frequencies) / sizeof(test_pwm_frequencies[i]);
          i++) {
         // Set different frequencies and verify the output
         setAnalogWriteFrequency(PWM_PIN_OUTPUT, test_pwm_frequencies[i]);
         delay(1000); // Wait for the signal to stabilize
-        feedback_measurement_handler();
+        feedback_measurement_handler(test_pwm_frequencies[i]);
         TEST_ASSERT_FLOAT_WITHIN(TOLERANCE_FREQUENCY, test_pwm_frequencies[i],
                                  measured_frequency_hz);
     }
+    #else
+    // Frequency is not configurable, the default one is expected
+    feedback_measurement_handler();
+    TEST_ASSERT_FLOAT_WITHIN(TOLERANCE_FREQUENCY, PWM_FREQUENCY_HZ,
+                             measured_frequency_hz);
 #endif
 }
 
 OTTUNITY_TEST(write_pwm_8_bit_resolution) {
-    analogWriteResolution(8); // Any value lesser than or equal to 8 will be
-                              // considered as 8-bit resolution
+    analogWriteResolution(8);
 
     // Array of expected duty cycle percentages and their corresponding
     // analogWrite values (8-bit resolution, 0 to 255)
