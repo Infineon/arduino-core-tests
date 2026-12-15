@@ -32,7 +32,11 @@ const uint8_t MAX_TEST_ITERATION = 10;
 #endif
 
 // variables
-static uint8_t testTransmitBuff[MAX_BUFFER_SIZE] = {0};
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    static uint8_t testTransmitBuff[MAX_BUFFER_SIZE+1] = {0};
+    #else
+    static uint8_t testTransmitBuff[MAX_BUFFER_SIZE] = {0};
+    #endif
 static uint8_t expectedReceiveBuff[MAX_BUFFER_SIZE] = {0};
 
 SPIClass *spi_slave = &SPI1; 
@@ -147,7 +151,13 @@ TEST_IFX(spi_connected2_slavepingpong, test_ping_pong_transfer_buffer) {
         }
     }
 
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    // Match the master's MAX_BUFFER_SIZE+1 frames so no byte is left in the
+    // slave FIFO to corrupt the next run.
+    spi_slave->transfer(testTransmitBuff, MAX_BUFFER_SIZE+1);
+    #else
     spi_slave->transfer(testTransmitBuff, MAX_BUFFER_SIZE);
+    #endif
 
     TEST_ASSERT_EQUAL_UINT8_ARRAY_MESSAGE(expectedReceiveBuff, testTransmitBuff, MAX_BUFFER_SIZE, "SPI Master PingPong transfer buffer failed");
 }
