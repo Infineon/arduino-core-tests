@@ -2,7 +2,7 @@
  * @brief This test focuses on the verification the RX functionality of the UART
  * communication. 
  * 
- * @details This test is paired with the "test_uart_tx.cpp"s test, which
+ * @details This test is paired with the "uart/tx/tx.ino"s test, which
  * running on a second board will implement TX functionality.
  * 
  * Ultimately, the instance also writes back to the other other to verify the
@@ -29,10 +29,15 @@
  * 
  * Exception and corner/edge cases are not covered in this test. 
  * 
- * @note This test must be run BEFORE the "test_uart_tx.cpp" test. 
+ * @note This test must be run BEFORE the "uart/tx/tx.ino" test. 
  */
 
-# include "test_common_includes.h"
+#include "ottu.hpp"
+
+/* Include default board configuration */
+#if !defined(TEST_PIN_SYNC_IO)
+#include "config.h"
+#endif
 
 /**
  * The baudrate can be passed in the command line for 
@@ -42,35 +47,25 @@
 #define UART_TEST_BAUDRATE 115200
 #endif
 
-TEST_GROUP(uart_rx);
-
-static TEST_SETUP(uart_rx) {
-
-}
-static TEST_TEAR_DOWN(uart_rx) {
-
-}
-
 /**
  * @note Without this synchronization the transient state
  * of the TX UART bus lines during initialization 
  * can trigger already the receive interrupt on this UART end.
  * And that can lead to potential reception of invalid data.
  */
-TEST_IFX(uart_rx, wait_for_synch_signal) {
-    
+OTTUNITY_TEST(wait_for_synch_signal) {
     pinMode(TEST_PIN_SYNC_IO, INPUT_PULLDOWN);
     while (digitalRead(TEST_PIN_SYNC_IO) == LOW) {}
     delay(5000);
 }
 
-TEST_IFX(uart_rx, begin) {
+OTTUNITY_TEST(begin) {
     Serial1.begin(UART_TEST_BAUDRATE);
     delay(500);
     TEST_ASSERT_TRUE(Serial1);
 }
 
-TEST_IFX(uart_rx, wait_and_read_one_byte) {
+OTTUNITY_TEST(wait_and_read_one_byte) {
     uint8_t expected_data = 0x55;
 
     /* Block until data is available */
@@ -80,7 +75,7 @@ TEST_IFX(uart_rx, wait_and_read_one_byte) {
     TEST_ASSERT_EQUAL(expected_data, received_data);
 }
 
-TEST_IFX(uart_rx, wait_and_peek) {
+OTTUNITY_TEST(wait_and_peek) {
     uint8_t expected_data = 0x11;
 
     /* Block until data is available */
@@ -90,7 +85,7 @@ TEST_IFX(uart_rx, wait_and_peek) {
     TEST_ASSERT_EQUAL(expected_data, peeked_data);
 }
 
-TEST_IFX(uart_rx, wait_and_read_multi_bytes) {
+OTTUNITY_TEST(wait_and_read_multi_bytes) {
     uint8_t expected_data[] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF};
 
     /* Wait for the expected data to be available */
@@ -103,7 +98,7 @@ TEST_IFX(uart_rx, wait_and_read_multi_bytes) {
     TEST_ASSERT_EQUAL_UINT8_ARRAY(expected_data, read_bytes, sizeof(expected_data));
 }
 
-TEST_IFX(uart_rx, wait_and_read_in_loop) {
+OTTUNITY_TEST(wait_and_read_in_loop) {
     char expected_data = 'A';
     uint8_t expected_num_rx_bytes = 60;
 
@@ -125,7 +120,7 @@ TEST_IFX(uart_rx, wait_and_read_in_loop) {
  * from the Print class functionality. These tests are not meant 
  * coverage of the Stream and Print class inherited functions.  
  */
-TEST_IFX(uart_rx, wait_for_println) {
+OTTUNITY_TEST(wait_for_println) {
     char expected_data[] = "\r\n";
 
     /* Wait for the expected data to be available */
@@ -142,7 +137,7 @@ TEST_IFX(uart_rx, wait_for_println) {
  * @note The expected message cannot be longer than the rx_buffer size. 
  *       This depends on the core implementation.
  */
-TEST_IFX(uart_rx, read_longer_than_writable) {
+OTTUNITY_TEST(read_longer_than_writable) {
     #if defined(ARDUINO_ARCH_PSOC6) || defined(ARDUINO_ARCH_XMC)
     char expected_msg[] = "This is a very long string that is meant to be longer "
                  "than the writable buffer of the UART. "
@@ -171,7 +166,7 @@ TEST_IFX(uart_rx, read_longer_than_writable) {
  *  @note After reading all the available data these 
  * functions should return the values for empty rx buffer.
  */
-TEST_IFX(uart_rx, check_no_available_read_peek) {
+OTTUNITY_TEST(check_no_available_read_peek) {
 
     TEST_ASSERT_EQUAL(0, Serial1.available());
     TEST_ASSERT_EQUAL(-1, Serial1.read());
@@ -182,14 +177,14 @@ TEST_IFX(uart_rx, check_no_available_read_peek) {
  * @note This test is only to check the other half of the 
  * duplex communication. This end focuses on the RX functionality.
  */
-TEST_IFX(uart_rx, write_reply_back) {
+OTTUNITY_TEST(write_reply_back) {
     char msg[] = "All went well so far. We can close now. Bye. Thanks!";
 
     size_t bytes_written = Serial1.write(msg, strlen(msg));
     TEST_ASSERT_EQUAL(strlen(msg), bytes_written);
 }
 
-TEST_IFX(uart_rx, end) {
+OTTUNITY_TEST(end) {
     /* Wait for the other end to complete its reading operations
      to avoid read errors due to closing the bus too early.*/
     delay(300);
@@ -199,17 +194,5 @@ TEST_IFX(uart_rx, end) {
     does not crash. */
 }
 
-TEST_GROUP_RUNNER(uart_rx) {
-    RUN_TEST_CASE(uart_rx, wait_for_synch_signal);
-    RUN_TEST_CASE(uart_rx, begin);
-    RUN_TEST_CASE(uart_rx, wait_and_read_one_byte);
-    RUN_TEST_CASE(uart_rx, wait_and_peek);
-    RUN_TEST_CASE(uart_rx, wait_and_read_multi_bytes);
-    RUN_TEST_CASE(uart_rx, wait_and_read_in_loop);
-    RUN_TEST_CASE(uart_rx, wait_for_println);
-    RUN_TEST_CASE(uart_rx, read_longer_than_writable);
-    RUN_TEST_CASE(uart_rx, check_no_available_read_peek);
-    RUN_TEST_CASE(uart_rx, write_reply_back);
-    RUN_TEST_CASE(uart_rx, end);
-}
+OTTUNITY_RUN();
 

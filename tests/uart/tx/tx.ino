@@ -2,7 +2,7 @@
  * @brief This test focuses on the verification the TX functionality of the UART
  * communication. 
  * 
- * @details This test is paired with the "test_uart_rx.cpp"s test, which
+ * @details This test is paired with the "uart/rx/rx.ino"s test, which
  * running on a second board will implement RX functionality.
  * 
  * Ultimately, the instance also wait for a reply back from the other other to 
@@ -28,10 +28,15 @@
  * 
  * Exception and corner/edge cases are not covered in this test. 
  * 
- * @note This test must be run AFTER the "test_uart_rx.cpp" test. 
+ * @note This test must be run AFTER the "uart/rx/rx.ino" test. 
  */
 
-# include "test_common_includes.h"
+#include "ottu.hpp"
+
+/* Include default board configuration */
+#if !defined(TEST_PIN_SYNC_IO)
+#include "config.h"
+#endif
 
 /**
  * The baudrate can be passed in the command line for 
@@ -41,22 +46,13 @@
 #define UART_TEST_BAUDRATE 115200
 #endif
 
-TEST_GROUP(uart_tx);
-
-static void uart_tx_suite_setup() {
+OTTUNITY_TEST(pin_sync_setup) {
     pinMode(TEST_PIN_SYNC_IO, OUTPUT);
     digitalWrite(TEST_PIN_SYNC_IO, LOW);
-}
-
-static void uart_tx_suite_teardown() {
-    digitalWrite(TEST_PIN_SYNC_IO, LOW);
-}
-
-static TEST_SETUP(uart_tx) {
-
-}
-static TEST_TEAR_DOWN(uart_tx) {
-
+    /* Wait for a short period to ensure the other
+     * board is ready for synchronization.
+     */
+    delay(3000);
 }
 
 /**
@@ -65,18 +61,18 @@ static TEST_TEAR_DOWN(uart_tx) {
  * can trigger already the receive interrupt on the other UART end.
  * And that can lead to potential reception of invalid data.
  */
-TEST_IFX(uart_tx, notify_readiness_to_uart_rx) {
+OTTUNITY_TEST(notify_readiness_to_uart_rx) {
     digitalWrite(TEST_PIN_SYNC_IO, HIGH);
     /* Let some time for the other to initialize 
     and be ready for the communication. */
     delay(5000);
 }
 
-TEST_IFX(uart_tx, not_ready) {
+OTTUNITY_TEST(not_ready) {
     TEST_ASSERT_FALSE(Serial1);
 }
 
-TEST_IFX(uart_tx, begin) {
+OTTUNITY_TEST(begin) {
     Serial1.begin(UART_TEST_BAUDRATE);
     delay(500);
     /* No assertion. Just checking that this calls
@@ -85,14 +81,14 @@ TEST_IFX(uart_tx, begin) {
     TEST_ASSERT_TRUE(Serial1);
 }
 
-TEST_IFX(uart_tx, write_one_byte) {
+OTTUNITY_TEST(write_one_byte) {
     uint8_t data = 0x55;
 
     size_t bytes_written = Serial1.write(data);
     TEST_ASSERT_EQUAL(1, bytes_written);
 }
 
-TEST_IFX(uart_tx, write_bytes) {
+OTTUNITY_TEST(write_bytes) {
     uint8_t data[] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF};
 
     size_t bytes_written = Serial1.write(data, sizeof(data));
@@ -103,7 +99,7 @@ TEST_IFX(uart_tx, write_bytes) {
  * @note This test intends to check if there is any overflow 
  * when sending a data in a loop continuously.
  */
-TEST_IFX(uart_tx, write_in_loop) {
+OTTUNITY_TEST(write_in_loop) {
     char value = 'A';
     uint8_t num_bytes_to_write = 60;
     size_t bytes_written = 0;
@@ -121,12 +117,12 @@ TEST_IFX(uart_tx, write_in_loop) {
  * from the Print class functionality. These tests are not meant 
  * coverage of the Stream and Print class inherited functions.  
  */
-TEST_IFX(uart_tx, println) {
+OTTUNITY_TEST(println) {
     size_t bytes_written = Serial1.println();
     TEST_ASSERT_EQUAL(2, bytes_written);
 }
 
-TEST_IFX(uart_tx, availableForWrite) {  
+OTTUNITY_TEST(availableForWrite) {  
     #if defined(ARDUINO_ARCH_PSOC6)
     /**
      * The internal tx_buffer of cyhal_uart library
@@ -150,7 +146,7 @@ TEST_IFX(uart_tx, availableForWrite) {
  * @note The message cannot be longer than the rx_buffer size of the class. 
  *       This depends on the core implementation.
  */
-TEST_IFX(uart_tx, write_longer_than_writable) {
+OTTUNITY_TEST(write_longer_than_writable) {
     #if defined(ARDUINO_ARCH_PSOC6) || defined (ARDUINO_ARCH_XMC)
     char msg[] = "This is a very long string that is meant to be longer "
                  "than the writable buffer of the UART. "
@@ -169,7 +165,7 @@ TEST_IFX(uart_tx, write_longer_than_writable) {
     TEST_ASSERT_EQUAL(strlen(msg), bytes_written);
 }
 
-TEST_IFX(uart_tx, read_reply) {
+OTTUNITY_TEST(read_reply) {
     char expected_msg[] = "All went well so far. We can close now. Bye. Thanks!";
 
     /* Wait for the expected data to be available.
@@ -194,25 +190,16 @@ TEST_IFX(uart_tx, read_reply) {
     TEST_ASSERT_EQUAL_STRING(expected_msg, received_msg);
 }
 
-TEST_IFX(uart_tx, end) {
+OTTUNITY_TEST(end) {
     Serial1.end();
     TEST_ASSERT_FALSE(Serial1);
     /* No assertion. Just checking that this calls
     does not crash. */
 }
 
-TEST_GROUP_RUNNER(uart_tx) {
-    uart_tx_suite_setup();
-    RUN_TEST_CASE(uart_tx, notify_readiness_to_uart_rx);
-    RUN_TEST_CASE(uart_tx, not_ready);
-    RUN_TEST_CASE(uart_tx, begin);
-    RUN_TEST_CASE(uart_tx, write_one_byte);
-    RUN_TEST_CASE(uart_tx, write_bytes);
-    RUN_TEST_CASE(uart_tx, write_in_loop);
-    RUN_TEST_CASE(uart_tx, println);
-    RUN_TEST_CASE(uart_tx, availableForWrite);
-    RUN_TEST_CASE(uart_tx, write_longer_than_writable);
-    RUN_TEST_CASE(uart_tx, read_reply);
-    RUN_TEST_CASE(uart_tx, end);
-    uart_tx_suite_teardown();
+
+OTTUNITY_TEST(pin_sync_teardown) {
+    digitalWrite(TEST_PIN_SYNC_IO, LOW);
 }
+
+OTTUNITY_RUN();
