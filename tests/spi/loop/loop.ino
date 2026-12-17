@@ -15,6 +15,10 @@ SPIClass *spi = &SPI;
 
 OTTUNITY_TEST(spi_begin) {
     spi->begin();
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    // Set default SPI settings.
+    spi->beginTransaction(arduino::SPISettings(1000000, MSBFIRST, SPI_MODE0));
+    #endif
 }
 
 OTTUNITY_TEST(spi_transfer_byte) {
@@ -43,6 +47,12 @@ OTTUNITY_TEST(spi_mode_configuration) {
     TEST_ASSERT_EQUAL_HEX16_MESSAGE(testDataWord, receivedData, "SPI transfer word failed");
 
     spi->endTransaction();
+
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    // Reset SPI so the new mode and bit order take effect.
+    spi->end();
+    spi->begin();
+    #endif
 
     arduino::SPISettings testSettings2(1000000, LSBFIRST, SPI_MODE3);
     spi->beginTransaction(testSettings2);

@@ -68,9 +68,12 @@ OTTUNITY_TEST(notify_readiness_to_uart_rx) {
     delay(5000);
 }
 
+/* Serial1 is always true on Zephyr, so it can't be false here. */
+#ifndef ARDUINO_ARCH_ZEPHYR
 OTTUNITY_TEST(not_ready) {
     TEST_ASSERT_FALSE(Serial1);
 }
+#endif
 
 OTTUNITY_TEST(begin) {
     Serial1.begin(UART_TEST_BAUDRATE);
@@ -134,6 +137,9 @@ OTTUNITY_TEST(availableForWrite) {
     uint8_t expected_writable = 128;
     #elif defined(ARDUINO_ARCH_XMC)
     uint8_t expected_writable = 1;
+    #elif defined(ARDUINO_ARCH_ZEPHYR)
+    Serial1.flush();
+    const int expected_writable = CONFIG_ARDUINO_API_SERIAL_BUFFER_SIZE;
     #else
     /* Inherited implementation */
     uint8_t expected_writable = 0;
@@ -192,7 +198,9 @@ OTTUNITY_TEST(read_reply) {
 
 OTTUNITY_TEST(end) {
     Serial1.end();
+    #ifndef ARDUINO_ARCH_ZEPHYR
     TEST_ASSERT_FALSE(Serial1);
+    #endif
     /* No assertion. Just checking that this calls
     does not crash. */
 }

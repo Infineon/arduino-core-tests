@@ -20,7 +20,11 @@
 const uint8_t MAX_BUFFER_SIZE = 20;
 const uint8_t MAX_TEST_ITERATION = 10;
 
+#ifdef ARDUINO_ARCH_ZEPHYR
+static uint8_t testTransmitBuff[MAX_BUFFER_SIZE+1] = {0};
+#else
 static uint8_t testTransmitBuff[MAX_BUFFER_SIZE] = {0};
+#endif
 static uint8_t expectedReceiveBuff[MAX_BUFFER_SIZE] = {0};
 
 #if defined(ARDUINO_ARCH_PSOC6)
@@ -123,7 +127,11 @@ OTTUNITY_TEST(ping_pong_transfer_buffer) {
         }
     }
 
+    #ifdef ARDUINO_ARCH_ZEPHYR
+    spi_peripheral->transfer(testTransmitBuff, MAX_BUFFER_SIZE+1);
+    #else
     spi_peripheral->transfer(testTransmitBuff, MAX_BUFFER_SIZE);
+    #endif
 
     TEST_ASSERT_EQUAL_UINT8_ARRAY_MESSAGE(expectedReceiveBuff, testTransmitBuff, MAX_BUFFER_SIZE, "SPI Controller PingPong transfer buffer failed");
 }
