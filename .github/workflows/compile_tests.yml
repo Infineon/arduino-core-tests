@@ -1,0 +1,241 @@
+name: Compile tests
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  schedule:
+    - cron: "30 12 * * 0"
+  workflow_dispatch:
+
+jobs:
+  compile-tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Not supported by PSOC6: analogio/dac (no DAC), can (no CAN).
+          - fqbn: infineon:psoc6:cy8ckit_062s2_ai
+            platform: infineon:psoc6
+            platform-url: https://github.com/Infineon/arduino-core-psoc6/releases/latest/download/package_psoc6_index.json
+            sketch-paths: |
+              - tests/analogio/adc
+              - tests/analogio/pwm
+              - tests/digitalio
+              - tests/interrupts
+              - tests/onewire
+              - tests/pulse
+              - tests/random
+              - tests/spi
+              - tests/time
+              - tests/tone
+              - tests/uart
+              - tests/wifi
+              - tests/wire
+          # No Wi-Fi connectivity on this board.
+          - fqbn: infineon:psoc6:cy8cproto_063_ble
+            platform: infineon:psoc6
+            platform-url: https://github.com/Infineon/arduino-core-psoc6/releases/latest/download/package_psoc6_index.json
+            sketch-paths: |
+              - tests/analogio/adc
+              - tests/analogio/pwm
+              - tests/digitalio
+              - tests/interrupts
+              - tests/onewire
+              - tests/pulse
+              - tests/random
+              - tests/spi
+              - tests/time
+              - tests/tone
+              - tests/uart
+              - tests/wire
+          # Commented-out tests do not compile yet for this core/board.
+          - fqbn: infineon:zephyr:kit_pse84_ai
+            platform: infineon:zephyr
+            platform-url: https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_zephyr_infineon_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # analogWriteResolution() not available
+              # - tests/analogio/pwm        # analogWriteResolution() not available
+              # - tests/can/single          # CAN requires zephyr,user.cans in devicetree
+              - tests/digitalio
+              - tests/interrupts
+              - tests/onewire
+              # - tests/pulse/pulse_in      # pulseInLong() not implemented
+              - tests/pulse/pulse_out
+              # - tests/random              # analogRead() not implemented
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              - tests/tone
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # WiFi library not available/incomplete
+              - tests/wire
+          - fqbn: infineon:xmc:kit_xmc47_relax
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              - tests/analogio/dac
+              - tests/analogio/pwm
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              - tests/wire/loop
+              - tests/wire/peripheral
+          - fqbn: infineon:xmc:kit_xmc1400_arduino
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # TEST_PIN_ANALOG_IO_DAC not defined (no DAC)
+              # - tests/analogio/pwm        # PWM_PIN_OUTPUT not defined in config.h
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              # - tests/wire/loop           # Wire1 not available
+              - tests/wire/peripheral
+          - fqbn: infineon:xmc:kit_xmc14_2go
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # TEST_PIN_ANALOG_IO_DAC not defined (no DAC)
+              # - tests/analogio/pwm        # PWM_PIN_OUTPUT not defined in config.h
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              # - tests/wire/loop           # Wire1 not available
+              - tests/wire/peripheral
+          - fqbn: infineon:xmc:kit_xmc11_boot_001
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # TEST_PIN_ANALOG_IO_DAC not defined (no DAC)
+              # - tests/analogio/pwm        # PWM_PIN_OUTPUT not defined in config.h
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              # - tests/wire/loop           # Wire1 not available
+              - tests/wire/peripheral
+          - fqbn: infineon:xmc:kit_xmc_2go_xmc1100_v1
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # TEST_PIN_ANALOG_IO_DAC not defined (no DAC)
+              # - tests/analogio/pwm        # PWM_PIN_OUTPUT not defined in config.h
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              - tests/wire/loop
+              - tests/wire/peripheral
+          - fqbn: infineon:xmc:kit_xmc13_boot_001
+            platform: infineon:xmc
+            platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
+            sketch-paths: |
+              # - tests/analogio/adc        # TEST_PIN_ANALOG_IO_VREF not defined in config.h
+              # - tests/analogio/dac        # TEST_PIN_ANALOG_IO_DAC not defined (no DAC)
+              # - tests/analogio/pwm        # PWM_PIN_OUTPUT not defined in config.h
+              # - tests/can/single          # CanBitRate type not available in XMC CAN library
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              # - tests/wire/loop           # Wire1 not available
+              - tests/wire/peripheral
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # secrets.h is git-ignored. Provide dummy credentials to allow compilation.
+      - name: Create dummy Wi-Fi secrets
+        run: |
+          for dir in tests/wifi/exceptions tests/wifi/extras; do
+            printf '#define SSID_NAME "ci"\n#define SSID_PASS "ci"\n' > "${dir}/secrets.h"
+          done
+
+      - name: Compile tests
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          platforms: |
+            - name: ${{ matrix.platform }}
+              source-url: ${{ matrix.platform-url }}
+          libraries: |
+            - name: ottu-target
+            - name: OneWire
+          sketch-paths: ${{ matrix.sketch-paths }}
+          enable-warnings-report: true
