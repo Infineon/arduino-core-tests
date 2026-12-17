@@ -20,24 +20,40 @@ The following tests are available in this repository:
 | [Language Reference API](https://www.arduino.cc/reference/en/) | Available Tests |
 |------------------------ |-----------------|
 | Digital I/O             | [digitalio](tests/digitalio) |
-| Analog I/O              | [analogio](tests/analogio) |
-| Analog ADC              | [analogio/adc](tests/analogio/adc) |
+| **Analog I/O**          | [analogio](tests/analogio) |
+| ADC                     | [analogio/adc](tests/analogio/adc) |
+| DAC                     | [analogio/dac](tests/analogio/dac) |
+| PWM                     | [analogio/pwm](tests/analogio/pwm) |
 | External Interrupts     | [interrupts](tests/interrupts) |
 | Tone                    | [tone](tests/tone) |
-| Pulse                   | |
+| **Pulse**               | [pulse](tests/pulse) |
+|                         | [pulse_in](tests/pulse/pulse_in) |
+|                         | [pulse_out](tests/pulse/pulse_out) |
 | Time                    | [time](tests/time) |
 | Random                  | [random](tests/random) |
 | **[CAN](https://github.com/arduino/ArduinoCore-API/blob/master/api/HardwareCAN.h)**| [can](tests/can) |
-| CAN | [can/single](tests/can/single) | 
-| SPI                     | |
-| Wire                    | |
-| Serial                  | |
+|                         | [can/single](tests/can/single) | 
+| **SPI**                   | [spi](tests/spi) | 
+|                         | [spi/controller](tests/spi/controller) |
+|                         | [spi/peripheral](tests/spi/peripheral) |
+|                         | [spi/loop](tests/spi/loop) |
+| **Wire**                  | [wire](tests/wire) |
+|                         | [wire/controller](tests/wire/controller) |
+|                         | [wire/peripheral](tests/wire/peripheral) |
+|                         | [wire/loop](tests/wire/loop) |
+| **Serial**                | [uart](tests/uart) |
+|                         | [uart/rx](tests/uart/rx) |
+|                         | [uart/tx](tests/uart/tx) |
+| OneWire                 | [onewire](tests/onewire) |
 | **Wi-Fi**               | [wifi](tests/wifi) |
-| [WiFi Network](https://docs.arduino.cc/language-reference/en/functions/wifi/wificlass)  | [wifi/ap](tests/wifi/ap) - [wifi/sta](tests/wifi/sta)|
+| [WiFi Network](https://docs.arduino.cc/language-reference/en/functions/wifi/wificlass) | [wifi/ap](tests/wifi/ap) |
+| | [wifi/sta](tests/wifi/sta) |
 | | [wifi/extras](tests/wifi/extras) |
 | | [wifi/exceptions](tests/wifi/exceptions) |
-| [WiFiServer](https://docs.arduino.cc/language-reference/en/functions/wifi/server) - [WiFiClient](https://docs.arduino.cc/language-reference/en/functions/wifi/client) | [wifi/server](tests/wifi/server) - [wifi/client](tests/wifi/client) |
-| [WiFiUDP](https://docs.arduino.cc/language-reference/en/functions/wifi/udp) | [wifi/udp_server](tests/wifi/udp_server) - [wifi/udp_client](tests/wifi/udp_client) |
+| [WiFiServer](https://docs.arduino.cc/language-reference/en/functions/wifi/server) | [wifi/server](tests/wifi/server) |
+| [WiFiClient](https://docs.arduino.cc/language-reference/en/functions/wifi/client) | [wifi/client](tests/wifi/client) |
+| [WiFiUDP](https://docs.arduino.cc/language-reference/en/functions/wifi/udp) | [wifi/udp_server](tests/wifi/udp_server) |
+| | [wifi/udp_client](tests/wifi/udp_client) |
 
 
 ## Tests Implementation Details
