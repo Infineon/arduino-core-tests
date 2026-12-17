@@ -53,7 +53,7 @@ OTTUNITY_TEST(read_write_input_pullup) {
 
     digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH); // set output pin to HIGH ie, floating state
     #if defined(ARDUINO_ARCH_XMC) || defined(ARDUINO_KIT_PSE84_AI)
-    delay(1); //To stablize the floating voltage need small delay in XMC board.
+    delay(1); //To stabilize the floating voltage need small delay in XMC board.
     #endif
     TEST_ASSERT_EQUAL_MESSAGE(HIGH, digitalRead(TEST_PIN_DIGITAL_IO_INPUT), "Input Pin should be set to HIGH when output is floating and input is pullup");
 }
