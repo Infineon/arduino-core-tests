@@ -52,7 +52,7 @@ OTTUNITY_TEST(scan_networks) {
     uint8_t bssid[6];
     WiFi.BSSID(net_index, bssid);
     /* No assertion possible here, as the
-    device adddress is not known upfront */
+    device address is not known upfront */
     Serial.print("BSSID: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(bssid[i], HEX);
@@ -96,7 +96,7 @@ OTTUNITY_TEST(check_mac_address) {
     uint8_t mac[6];
     WiFi.macAddress(mac);
     /* No assertion possible here, as the
-    device adddress is not known upfront */
+    device address is not known upfront */
     Serial.print("MAC address: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(mac[i], HEX);
@@ -147,7 +147,7 @@ OTTUNITY_TEST(check_bssid) {
     uint8_t bssid[6];
     WiFi.BSSID(bssid);
     /* No assertion possible here, as the
-    device adddress is not known upfront */
+    device address is not known upfront */
     Serial.print("BSSID: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(bssid[i], HEX);
