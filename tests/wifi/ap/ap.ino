@@ -1,11 +1,11 @@
 /**
  * @brief This test will set up a WiFi access point and set/get the basic settings.
- *
- * @details This test is meant as a happy path verification of the API functions for
- * Access Point mode.
- *
- * Exception and corner/edge cases are not covered in this test.
- *
+ * 
+ * @details This test is meant as a happy path verification of the API functions for 
+ * Access Point mode. 
+ * 
+ * Exception and corner/edge cases are not covered in this test. 
+ * 
  * This test is paired with the "sta.ino" test, which
  * running on a second board will connect to the AP created by this test.
  */
@@ -15,8 +15,8 @@
 
 OTTUNITY_TEST(config) {
     /* The settings of these values
-       will be evaluated after beginAP()
-       with the corresponding getter functions. */
+    will be evaluated after beginAP()
+    with the corresponding getter functions. */
     IPAddress local_ip(12, 34, 56, 78);
     IPAddress dns_server(8, 8, 8, 4);
     IPAddress gateway(12, 34, 56, 78);
@@ -39,7 +39,7 @@ OTTUNITY_TEST(check_mac_address) {
     uint8_t mac[6];
     WiFi.macAddress(mac);
     /* No assertion possible here, as the
-       device adddress is not known upfront */
+    device address is not known upfront */
     Serial.print("MAC address: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(mac[i], HEX);
@@ -70,7 +70,7 @@ OTTUNITY_TEST(check_gateway_ip) {
     TEST_ASSERT_EQUAL_INT(12, ip[0]);
     TEST_ASSERT_EQUAL_INT(34, ip[1]);
     TEST_ASSERT_EQUAL_INT(56, ip[2]);
-    TEST_ASSERT_EQUAL_INT(78, ip[3]);
+    TEST_ASSERT_EQUAL_INT(78, ip[3]);    
 }
 
 OTTUNITY_TEST(check_dns) {
@@ -90,7 +90,7 @@ OTTUNITY_TEST(check_bssid) {
     uint8_t bssid[6];
     WiFi.BSSID(bssid);
     /* No assertion possible here, as the
-       device adddress is not known upfront */
+    device address is not known upfront */
     Serial.print("BSSID: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(bssid[i], HEX);
