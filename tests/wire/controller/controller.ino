@@ -89,6 +89,14 @@ OTTUNITY_TEST(controller_begin) {
     master = &Wire;
 
     master->begin();
+
+    // Wait for the peripheral to come up.
+    for (uint32_t t0 = millis(); millis() - t0 < 10000; delay(10)) {
+        master->beginTransmission(slaveAddress);
+        if (master->endTransmission() == 0) {
+            break;
+        }
+    }
 }
 
 OTTUNITY_TEST(check_ping_pong) {
