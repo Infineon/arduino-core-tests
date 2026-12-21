@@ -77,6 +77,29 @@ jobs:
               # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
               # - tests/wifi                # WiFi library not available/incomplete
               - tests/wire
+          - fqbn: infineon:zephyr:kit_psc3m5_evk
+            platform: infineon:zephyr
+            platform-url: https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_zephyr_infineon_index.json
+            sketch-paths: |
+              - tests/analogio/adc
+              # - tests/analogio/dac        # PIN_D7 not available on this board (config.h)
+              - tests/analogio/pwm
+              - tests/can/single
+              # - tests/digitalio           # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              # - tests/interrupts          # TEST_PIN_DIGITAL_IO_* not defined in config.h
+              - tests/onewire
+              # - tests/pulse               # TEST_PIN_PULSE not defined in config.h
+              - tests/random
+              # - tests/spi/controller      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/spi/loop
+              # - tests/spi/peripheral      # TEST_PIN_SYNC_IO not defined in config.h
+              - tests/time
+              # - tests/tone                # TONE_PIN_* not defined in config.h
+              # - tests/uart                # TEST_PIN_SYNC_IO not defined in config.h
+              # - tests/wifi                # No Wi-Fi support
+              - tests/wire/controller
+              # - tests/wire/loop           # Wire1 not available
+              - tests/wire/peripheral
           - fqbn: infineon:xmc:kit_xmc47_relax
             platform: infineon:xmc
             platform-url: https://github.com/Infineon/XMC-for-Arduino/releases/latest/download/package_xmc_index.json
