@@ -53,11 +53,11 @@ static void IIC_pingPong(uint8_t quantity, uint8_t iterations) {
     for (uint8_t loop = 0; loop < iterations; ++loop) {
         TEST_ASSERT_TRUE(masterSend(masterData, quantity));
 
-        #ifdef TRACE_OUTPUT
+    #ifdef TRACE_OUTPUT
 
         printArray("\nMaster send", masterData, quantity);
 
-        #endif
+    #endif
 
         for (uint8_t i = 0; i < quantity; ++i) {
             masterDataCopy[i] = masterData[i] + slaveIncrement;
@@ -65,11 +65,11 @@ static void IIC_pingPong(uint8_t quantity, uint8_t iterations) {
 
         TEST_ASSERT_TRUE(masterReceive(masterData, quantity));
 
-        #ifdef TRACE_OUTPUT
+    #ifdef TRACE_OUTPUT
 
         printArray("\nMaster received", masterData, quantity);
 
-        #endif
+    #endif
 
         TEST_ASSERT_EQUAL_UINT8_ARRAY(masterDataCopy, masterData, quantity);
 

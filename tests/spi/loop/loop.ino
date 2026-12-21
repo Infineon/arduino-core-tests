@@ -1,6 +1,6 @@
 /**
  * @details This test is used to verify the functionality of the SPI functions.
- *          only one board is needed with MOSI pin looped back to 
+ *          only one board is needed with MOSI pin looped back to
  *          MISO pin for the test cases to work as expected.
  **/
 
@@ -42,7 +42,7 @@ OTTUNITY_TEST(spi_transfer_buffer) {
 OTTUNITY_TEST(spi_mode_configuration) {
     arduino::SPISettings testSettings1(500000, MSBFIRST, SPI_MODE0);
     spi->beginTransaction(testSettings1);
-    
+
     uint16_t receivedData = spi->transfer16(testDataWord);
     TEST_ASSERT_EQUAL_HEX16_MESSAGE(testDataWord, receivedData, "SPI transfer word failed");
 
@@ -56,10 +56,10 @@ OTTUNITY_TEST(spi_mode_configuration) {
 
     arduino::SPISettings testSettings2(1000000, LSBFIRST, SPI_MODE3);
     spi->beginTransaction(testSettings2);
-    
+
     receivedData = spi->transfer16(testDataWord);
     TEST_ASSERT_EQUAL_HEX16_MESSAGE(testDataWord, receivedData, "SPI transfer word failed");
-    
+
     spi->endTransaction();
 }
 

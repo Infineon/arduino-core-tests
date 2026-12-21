@@ -18,7 +18,7 @@ void interrupt_callback() {
     interrupt_triggered = true;
 }
 
-OTTUNITY_TEST_SETUP() { 
+OTTUNITY_TEST_SETUP() {
     pinMode(TEST_PIN_DIGITAL_IO_OUTPUT, OUTPUT);
     pinMode(TEST_PIN_DIGITAL_IO_INPUT, INPUT);
     interrupt_triggered = false;
@@ -111,9 +111,9 @@ OTTUNITY_TEST(invalid_mode) {
     digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, LOW); // initial state
     attachInterrupt(digitalPinToInterrupt(TEST_PIN_DIGITAL_IO_INPUT), interrupt_callback, (PinStatus) 255);
     interrupt_triggered = false;
-    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH); 
+    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH);
     delay(100);
-    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, LOW); 
+    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, LOW);
     delay(100);
     TEST_ASSERT_FALSE_MESSAGE(interrupt_triggered, "Interrupt should not be triggered when invalid mode is set");
 }

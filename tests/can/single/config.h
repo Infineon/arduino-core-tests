@@ -18,10 +18,10 @@ constexpr unsigned int TEST_CAN_LIFECYCLE_CYCLES = 20;
 constexpr unsigned int TEST_CAN_CALLBACK_TRANSITIONS = 20;
 
 static_assert(TEST_CAN_STRESS_FRAME_COUNT > 0 &&
-                  TEST_CAN_STRESS_FRAME_COUNT <= 65536,
+              TEST_CAN_STRESS_FRAME_COUNT <= 65536,
               "Stress frame count must fit the two-byte sequence number");
 static_assert(TEST_CAN_LIFECYCLE_CYCLES > 0 &&
-                  TEST_CAN_CALLBACK_TRANSITIONS > 0,
+              TEST_CAN_CALLBACK_TRANSITIONS > 0,
               "Reliability checks must run at least one cycle");
 
 #endif // CONFIG_H

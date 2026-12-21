@@ -1,9 +1,9 @@
 /**
  * @details This test suite verifies the functionality of the `pulseIn` and `pulseInLong` APIs.
- *      The test requires TEST_PIN_PULSE of the pulse_out board connected to the TEST_PIN_PULSE board2 and additionally 
- *      TEST_PIN_SYNC_IO of the pulse_out board connected to the TEST_PIN_PULSE board2 inorder to synchronize the pulse 
+ *      The test requires TEST_PIN_PULSE of the pulse_out board connected to the TEST_PIN_PULSE board2 and additionally
+ *      TEST_PIN_SYNC_IO of the pulse_out board connected to the TEST_PIN_PULSE board2 inorder to synchronize the pulse
  *      generation and measurement.
- * 
+ *
  * @note The pulse_out test shall be started first before the pulse_in tests for proper synchronization.
  *       The pulse_out test will generate the pulses and the pulse_in test will measure them using PulseIn APIs.
  */
@@ -33,7 +33,7 @@ OTTUNITY_TEST(pulse_pins_setup) {
 OTTUNITY_TEST(high_pulse_duration) {
     const unsigned long test_duration_us = 1000;
 
-    
+
     while (digitalRead(TEST_PIN_SYNC_IO) == LOW) {}
 
     delay(100);
@@ -68,7 +68,7 @@ OTTUNITY_TEST(low_pulse_duration) {
 OTTUNITY_TEST(high_pulse_long_duration) {
     const unsigned long test_duration_us = 1000;
 
-    
+
     while (digitalRead(TEST_PIN_SYNC_IO) == LOW) {}
 
     delay(100);

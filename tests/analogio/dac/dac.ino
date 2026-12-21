@@ -71,7 +71,7 @@ static void dac_test_for_resolution_divider(uint16_t res, uint16_t divider) {
 }
 
 OTTUNITY_TEST_SETUP() {
-  pinMode(TEST_PIN_ANALOG_IO_DAC, OUTPUT);
+    pinMode(TEST_PIN_ANALOG_IO_DAC, OUTPUT);
 }
 
 OTTUNITY_TEST(write_and_read_value_8_bit) {

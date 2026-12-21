@@ -1,8 +1,8 @@
 /**
  * @file test_wifi_udp_client.cpp
- * @brief This test creates a WiFi (UDP) Server to which a WiFi (UDP) Client can connect 
+ * @brief This test creates a WiFi (UDP) Server to which a WiFi (UDP) Client can connect
  * and communicate with testing the WiFiUDP API functions.
- * 
+ *
  * @details The tests runs the following sequence:
  * - Creates an WiFi access point to which the client connects
  * - Starts WiFiUDP socket, listening at local port PORT.
@@ -14,10 +14,10 @@
  * - Joins a multicast group and receives a packet from it
  * - Stops the UDP server
  * - Disconnect from the client and stop the access point.
- * 
+ *
  * This test is paired with the "udp_client.ino" test, which needs to be executed
  * in another board to operate the client connecting to this server.
- * 
+ *
  * @note This test must be run before the "udp_client.ino" test.
  */
 #include <WiFi.h>
@@ -33,7 +33,7 @@ OTTUNITY_TEST(begin_ap) {
 
 OTTUNITY_TEST(udp_begin) {
     uint16_t port = 1234;
-    TEST_ASSERT_EQUAL_INT(SOCKET_STATUS_BOUND, udpServer.begin(port)); 
+    TEST_ASSERT_EQUAL_INT(SOCKET_STATUS_BOUND, udpServer.begin(port));
 }
 
 OTTUNITY_TEST(udp_parsePacket) {
@@ -52,12 +52,12 @@ OTTUNITY_TEST(udp_receive) {
     char rcvd_msg[19] = {0};
 
     rcvd_msg[0] = udpServer.read(); // Read a single byte
-    TEST_ASSERT_EQUAL_CHAR('H', rcvd_msg[0]); 
+    TEST_ASSERT_EQUAL_CHAR('H', rcvd_msg[0]);
 
     // Read the rest of the message
     int read_bytes = udpServer.read((uint8_t *)rcvd_msg + 1, strlen(expectedMessage) - 1);
-    TEST_ASSERT_EQUAL_INT(strlen(expectedMessage) - 1, read_bytes); 
-    TEST_ASSERT_EQUAL_STRING(expectedMessage, rcvd_msg); 
+    TEST_ASSERT_EQUAL_INT(strlen(expectedMessage) - 1, read_bytes);
+    TEST_ASSERT_EQUAL_STRING(expectedMessage, rcvd_msg);
 }
 
 OTTUNITY_TEST(receive_multiple_packets) {
@@ -90,21 +90,21 @@ OTTUNITY_TEST(receive_multiple_packets) {
 OTTUNITY_TEST(udp_server_write) {
     IPAddress remoteIP = udpServer.remoteIP();
     uint16_t remotePort = udpServer.remotePort();
-    TEST_ASSERT_TRUE(udpServer.beginPacket(remoteIP, remotePort)); 
+    TEST_ASSERT_TRUE(udpServer.beginPacket(remoteIP, remotePort));
 
     const char* message = "Hello, UDP Client!";
-    size_t bytes_written = udpServer.write(message[0]); 
-    TEST_ASSERT_EQUAL_INT(1, bytes_written); 
+    size_t bytes_written = udpServer.write(message[0]);
+    TEST_ASSERT_EQUAL_INT(1, bytes_written);
 
     bytes_written = udpServer.write((const uint8_t *)message + 1, strlen(message) - 1);
-    TEST_ASSERT_EQUAL_INT(strlen(message) - 1, bytes_written); 
+    TEST_ASSERT_EQUAL_INT(strlen(message) - 1, bytes_written);
 
-    TEST_ASSERT_TRUE(udpServer.endPacket()); 
+    TEST_ASSERT_TRUE(udpServer.endPacket());
 }
 
 OTTUNITY_TEST(handle_packet_loss) {
     // Simulate packet loss by not sending a packet
-    TEST_ASSERT_EQUAL_INT(0, udpServer.parsePacket()); 
+    TEST_ASSERT_EQUAL_INT(0, udpServer.parsePacket());
 }
 
 OTTUNITY_TEST(joinmulticast_receive) {

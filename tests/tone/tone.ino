@@ -2,7 +2,7 @@
  * @brief test_tone_no_tone.cpp
  *
  * @details This test verifies the functionality of the tone and noTone APIs.
- * The test requires two pins: 
+ * The test requires two pins:
  * - TONE_PIN_OUTPUT (output pin for tone generation).
  * - TONE_PIN_FEEDBACK (connected to TONE_PIN_OUTPUT as an input for verification).
  */
@@ -17,12 +17,12 @@
 
 // Defines
 #define TRACE_OUTPUT
-#define TOLERANCE_FREQUENCY_PERCENTAGE 5 
+#define TOLERANCE_FREQUENCY_PERCENTAGE 5
 
-#if defined(ARDUINO_ARCH_PSOC6)                
+#if defined(ARDUINO_ARCH_PSOC6)
 #define TOLERANCE_DURATION_PERCENTAGE 10//Increased tolerance for PSOC6 boards.
 #else
-#define TOLERANCE_DURATION_PERCENTAGE 5  
+#define TOLERANCE_DURATION_PERCENTAGE 5
 #endif
 
 // Architecture-Specific Test Data
@@ -56,7 +56,7 @@ void reset_tone() {
     measured_duration_ms = 0;
     start_tone = 0;
     current_time = 0;
- }
+}
 
 /**
  * @brief Interrupt handler for the tone feedback pin.
@@ -147,7 +147,7 @@ OTTUNITY_TEST(without_duration) {
         feedback_measurement_handler_frequency();
 
         float tolerance = TOLERANCE_FREQUENCY_PERCENTAGE * test_frequencies_hz[i] / 100.0f;
-        
+
         TEST_ASSERT_FLOAT_WITHIN(tolerance, test_frequencies_hz[i], measured_frequency_hz);
 
         noTone(TONE_PIN_OUTPUT); // Stop the tone
@@ -186,7 +186,7 @@ OTTUNITY_TEST(with_duration) {
         float tolerance = TOLERANCE_DURATION_PERCENTAGE * test_durations_ms[i] / 100.0f;
         TEST_ASSERT_FLOAT_WITHIN(tolerance, test_durations_ms[i], measured_duration_ms);
     }
-        
+
 }
 
 /**
@@ -194,24 +194,24 @@ OTTUNITY_TEST(with_duration) {
  */
 OTTUNITY_TEST(no_tone) {
     tone(TONE_PIN_OUTPUT, DEFAULT_TEST_FREQUENCY);
-    delay(100); 
-    noTone(TONE_PIN_OUTPUT); 
-    delay(1000); 
+    delay(100);
+    noTone(TONE_PIN_OUTPUT);
+    delay(1000);
 
     PinStatus pin_state = digitalRead(TONE_PIN_FEEDBACK);
-    delay(100); 
+    delay(100);
     TEST_ASSERT_TRUE_MESSAGE((pin_state == digitalRead(TONE_PIN_FEEDBACK)), "Tone should be stopped after calling noTone.");
-    delay(100); 
+    delay(100);
     TEST_ASSERT_TRUE_MESSAGE((pin_state == digitalRead(TONE_PIN_FEEDBACK)), "Tone should be stopped after calling noTone.");
 }
 
 /**
- * @brief Verify tone functionality for various frequency and same duration but before 
+ * @brief Verify tone functionality for various frequency and same duration but before
  *        the duration elapses.
  *        The tone is expected to change frequency without stopping with duration specified.
  */
 OTTUNITY_TEST(overlap_frequency) {
-    const unsigned int test_frequencies_hz[] = {5, 10, 20}; 
+    const unsigned int test_frequencies_hz[] = {5, 10, 20};
     const unsigned int array_size = sizeof(test_frequencies_hz) / sizeof(test_frequencies_hz[0]);
     const unsigned int tone_duration_ms = 1000;
     const unsigned int delay_introduced_ms = 300;
@@ -228,7 +228,7 @@ OTTUNITY_TEST(overlap_frequency) {
     }
 
     delay(tone_duration_ms);
-        
+
 }
 
 /**
@@ -236,12 +236,12 @@ OTTUNITY_TEST(overlap_frequency) {
  */
 OTTUNITY_TEST(second_call) {
     const unsigned int test_frequencies_hz = DEFAULT_TEST_FREQUENCY;
-    tone(TONE_PIN_OUTPUT, test_frequencies_hz); 
-    delay(500); 
+    tone(TONE_PIN_OUTPUT, test_frequencies_hz);
+    delay(500);
     // tone(TEST_PIN_SYNC_IO, test_frequencies_hz); // no effect on the second call
 
     feedback_measurement_handler_frequency();
-    float tolerance = TOLERANCE_FREQUENCY_PERCENTAGE * test_frequencies_hz / 100.0f; 
+    float tolerance = TOLERANCE_FREQUENCY_PERCENTAGE * test_frequencies_hz / 100.0f;
     TEST_ASSERT_FLOAT_WITHIN(tolerance, test_frequencies_hz, measured_frequency_hz);
 
     noTone(TONE_PIN_OUTPUT); // Stop the tone

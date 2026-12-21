@@ -1,28 +1,28 @@
 #include "ottu.hpp"
 
 #define MAX_VALUE 20000
-#define MIN_VALUE 10000 
-#define NUM_SAMPLES 10000 
+#define MIN_VALUE 10000
+#define NUM_SAMPLES 10000
 
 // A boolean array to track generated numbers
 static bool number_tracker[MAX_VALUE];
 
 /**
  * @brief Test Case verifies random(max) generates unique numbers within the range [0, max-1]
- * 
- * @details The Frequency Distribution Test is a statistical method used to assess the randomness 
- *          and uniformity of a sequence of generated numbers. It checks whether the numbers are 
- *          evenly distributed across a defined range. This is particularly important for testing 
- *          random number generators (RNGs), as a good RNG should produce numbers that are uniformly 
+ *
+ * @details The Frequency Distribution Test is a statistical method used to assess the randomness
+ *          and uniformity of a sequence of generated numbers. It checks whether the numbers are
+ *          evenly distributed across a defined range. This is particularly important for testing
+ *          random number generators (RNGs), as a good RNG should produce numbers that are uniformly
  *          distributed across the entire rang
  */
 OTTUNITY_TEST(random_max_frequency_distribution) {
-    const int NUM_BINS = 10;        // Divide the range into 10 bins for frequency distribution
-    int frequency[NUM_BINS] = {0};  // Array to count occurrences in each bin
-    float expected_count = (float)NUM_SAMPLES / NUM_BINS;  // Expected count per bin
-    float tolerance = 0.1 * expected_count;  // Allowable tolerance (10% of expected count)
+    const int NUM_BINS = 10;    // Divide the range into 10 bins for frequency distribution
+    int frequency[NUM_BINS] = {0}; // Array to count occurrences in each bin
+    float expected_count = (float)NUM_SAMPLES / NUM_BINS; // Expected count per bin
+    float tolerance = 0.1 * expected_count; // Allowable tolerance (10% of expected count)
 
-    randomSeed(analogRead(0)); 
+    randomSeed(analogRead(0));
 
     for (int i = 0; i < NUM_SAMPLES; i++) {
         long rand_num = random(MAX_VALUE);
@@ -32,7 +32,7 @@ OTTUNITY_TEST(random_max_frequency_distribution) {
         TEST_ASSERT_GREATER_OR_EQUAL(0, rand_num);
 
         // Map the random number to a bin for frequency counting
-        int bin = (rand_num * NUM_BINS) / MAX_VALUE; 
+        int bin = (rand_num * NUM_BINS) / MAX_VALUE;
         frequency[bin]++;
     }
 
@@ -43,27 +43,27 @@ OTTUNITY_TEST(random_max_frequency_distribution) {
             expected_count,
             frequency[i],
             "Frequency distribution in bin is outside acceptable range"
-        );
+            );
     }
 }
 
 
 /**
  * @brief Test Case verifies random(max) generates unique numbers within the range [min, max-1]
- * 
- * @details The Frequency Distribution Test is a statistical method used to assess the randomness 
- *          and uniformity of a sequence of generated numbers. It checks whether the numbers are 
- *          evenly distributed across a defined range. This is particularly important for testing 
- *          random number generators (RNGs), as a good RNG should produce numbers that are uniformly 
+ *
+ * @details The Frequency Distribution Test is a statistical method used to assess the randomness
+ *          and uniformity of a sequence of generated numbers. It checks whether the numbers are
+ *          evenly distributed across a defined range. This is particularly important for testing
+ *          random number generators (RNGs), as a good RNG should produce numbers that are uniformly
  *          distributed across the entire rang
  */
 OTTUNITY_TEST(random_min_max_frequency_distribution) {
-    const int NUM_BINS = 10;  // Divide the range into 10 bins for frequency distribution
-    int frequency[NUM_BINS] = {0};  // Array to count occurrences in each bin
-    float expected_count = (float)NUM_SAMPLES / NUM_BINS;  // Expected count per bin
-    float tolerance = 0.1 * expected_count;  // Allowable tolerance (10% of expected count)
+    const int NUM_BINS = 10; // Divide the range into 10 bins for frequency distribution
+    int frequency[NUM_BINS] = {0}; // Array to count occurrences in each bin
+    float expected_count = (float)NUM_SAMPLES / NUM_BINS; // Expected count per bin
+    float tolerance = 0.1 * expected_count; // Allowable tolerance (10% of expected count)
 
-    randomSeed(analogRead(0)); 
+    randomSeed(analogRead(0));
 
     for (int i = 0; i < NUM_SAMPLES; i++) {
         long rand_num = random(MIN_VALUE, MAX_VALUE);
@@ -84,7 +84,7 @@ OTTUNITY_TEST(random_min_max_frequency_distribution) {
             expected_count,
             frequency[i],
             "Frequency distribution in bin is outside acceptable range"
-        );
+            );
     }
 }
 
