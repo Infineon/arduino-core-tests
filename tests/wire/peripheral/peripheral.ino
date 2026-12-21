@@ -52,6 +52,10 @@ OTTUNITY_TEST(peripheral_begin) {
 
 
 OTTUNITY_TEST(check_ping_pong)  {
+    // Wait for the controller.
+    for (uint32_t t0 = millis(); bytesWrittenCopy == 0 && millis() - t0 < 10000;) { delay(1); }
+    delay(200);
+
     #ifdef TRACE_OUTPUT
 
     printArray("\nslaveData", slaveData, globalQuantity);
