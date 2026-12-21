@@ -1,0 +1,38 @@
+name: Code format check
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+jobs:
+  format-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Uncrustify
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y uncrustify
+
+      - name: Check test formatting
+        run: |
+          find tests -type f \( \
+            -name '*.c' -o \
+            -name '*.cc' -o \
+            -name '*.cpp' -o \
+            -name '*.cxx' -o \
+            -name '*.h' -o \
+            -name '*.hh' -o \
+            -name '*.hpp' -o \
+            -name '*.hxx' -o \
+            -name '*.ino' \
+          \) -print0 |
+            xargs -0 -r uncrustify --check -c .uncrustify.cfg -l CPP
