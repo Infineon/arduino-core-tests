@@ -10,7 +10,7 @@
 #elif defined(ARDUINO_KIT_PSE84_AI)
 #define TEST_PIN_DIGITAL_IO_OUTPUT 3
 #define TEST_PIN_DIGITAL_IO_INPUT 2
-#endif 
+#endif
 
 #if !defined(TEST_PIN_DIGITAL_IO_OUTPUT)
 #error "TEST_PIN_DIGITAL_IO_OUTPUT is not defined, please define them before compiling"

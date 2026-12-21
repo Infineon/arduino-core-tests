@@ -56,7 +56,9 @@ static void assertFrameRoundTrip(const CanMsg &sent) {
  */
 OTTUNITY_GROUP(can_initialization);
 
-OTTUNITY_GROUP_TEST_TEAR_DOWN(can_initialization) { CAN.end(); }
+OTTUNITY_GROUP_TEST_TEAR_DOWN(can_initialization) {
+    CAN.end();
+}
 
 OTTUNITY_GROUP_TEST(can_initialization, begins_at_125k) {
     TEST_ASSERT_TRUE(CAN.begin(CanBitRate::BR_125k));
@@ -171,7 +173,7 @@ OTTUNITY_GROUP_TEST(can_loopback, preserves_mixed_frame_formats_and_lengths) {
         const uint8_t payload[] = {sequence, 0x11, 0x22, 0x33,
                                    0xAA,     0xBB, 0xCC, 0xFF};
         const uint32_t id = sequence % 2 == 0 ? CanStandardId(TEST_CAN_ID)
-                                              : CanExtendedId(0x01ABCDE3);
+                                      : CanExtendedId(0x01ABCDE3);
         assertFrameRoundTrip(CanMsg(id, sequence % 9, payload));
     }
 }
@@ -220,8 +222,8 @@ OTTUNITY_GROUP_TEST(can_loopback,
             payload[index] = static_cast<uint8_t>(sequence ^ (index * 0x35));
         }
         const uint32_t id = sequence % 2 == 0
-                                ? CanStandardId(sequence & 0x7FF)
-                                : CanExtendedId(0x01000000 | sequence);
+                        ? CanStandardId(sequence & 0x7FF)
+                        : CanExtendedId(0x01000000 | sequence);
         assertFrameRoundTrip(CanMsg(id, 2 + sequence % 7, payload));
     }
     const unsigned long drainedAt = millis();
@@ -464,7 +466,7 @@ OTTUNITY_GROUP_TEST(can_callbacks,
         uint8_t payload[] = {static_cast<uint8_t>(cycle),
                              static_cast<uint8_t>(cycle >> 8), 0xC0, 0xAA};
         const uint32_t id = cycle % 2 == 0 ? CanStandardId(TEST_CAN_ID)
-                                           : CanExtendedId(0x01ABCDE3);
+                                   : CanExtendedId(0x01ABCDE3);
         CAN.onReceive(captureCanFrame, &callbackContext);
         assertCallbackRoundTrip(CanMsg(id, sizeof(payload), payload));
 

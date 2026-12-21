@@ -1,16 +1,16 @@
 /**
  * @brief This test focuses on the verification the TX functionality of the UART
- * communication. 
- * 
+ * communication.
+ *
  * @details This test is paired with the "uart/rx/rx.ino"s test, which
  * running on a second board will implement RX functionality.
- * 
- * Ultimately, the instance also wait for a reply back from the other other to 
+ *
+ * Ultimately, the instance also wait for a reply back from the other other to
  * verify the full duplex capability of the UART communication.
- * 
- * An additional pin is used to synchronize the start of the test. The other 
+ *
+ * An additional pin is used to synchronize the start of the test. The other
  * end wait for rising edge on the pin to start running the test.
- * 
+ *
  * The following steps are performed:
  * - notify the other end that the test will start
  * - begin the UART communication
@@ -22,13 +22,13 @@
  * - write a longer string than the writable buffer
  * - read the reply back from the other end
  * - end the UART communication
- * 
- * This test is meant as a happy path verification of the API functions 
- * of the UART class TX mode. 
- * 
- * Exception and corner/edge cases are not covered in this test. 
- * 
- * @note This test must be run AFTER the "uart/rx/rx.ino" test. 
+ *
+ * This test is meant as a happy path verification of the API functions
+ * of the UART class TX mode.
+ *
+ * Exception and corner/edge cases are not covered in this test.
+ *
+ * @note This test must be run AFTER the "uart/rx/rx.ino" test.
  */
 
 #include "ottu.hpp"
@@ -39,7 +39,7 @@
 #endif
 
 /**
- * The baudrate can be passed in the command line for 
+ * The baudrate can be passed in the command line for
  * the test.
  */
 #ifndef UART_TEST_BAUDRATE
@@ -57,14 +57,14 @@ OTTUNITY_TEST(pin_sync_setup) {
 
 /**
  * @note Without this synchronization the transient state
- * of the UART bus lines during initialization 
+ * of the UART bus lines during initialization
  * can trigger already the receive interrupt on the other UART end.
  * And that can lead to potential reception of invalid data.
  */
 OTTUNITY_TEST(notify_readiness_to_uart_rx) {
     digitalWrite(TEST_PIN_SYNC_IO, HIGH);
-    /* Let some time for the other to initialize 
-    and be ready for the communication. */
+    /* Let some time for the other to initialize
+       and be ready for the communication. */
     delay(5000);
 }
 
@@ -79,7 +79,7 @@ OTTUNITY_TEST(begin) {
     Serial1.begin(UART_TEST_BAUDRATE);
     delay(500);
     /* No assertion. Just checking that this calls
-    does not crash. */
+       does not crash. */
     /* Evaluating bool operator */
     TEST_ASSERT_TRUE(Serial1);
 }
@@ -99,7 +99,7 @@ OTTUNITY_TEST(write_bytes) {
 }
 
 /**
- * @note This test intends to check if there is any overflow 
+ * @note This test intends to check if there is any overflow
  * when sending a data in a loop continuously.
  */
 OTTUNITY_TEST(write_in_loop) {
@@ -116,23 +116,23 @@ OTTUNITY_TEST(write_in_loop) {
 }
 
 /**
- * @note This tests checks an example of the inherited 
- * from the Print class functionality. These tests are not meant 
- * coverage of the Stream and Print class inherited functions.  
+ * @note This tests checks an example of the inherited
+ * from the Print class functionality. These tests are not meant
+ * coverage of the Stream and Print class inherited functions.
  */
 OTTUNITY_TEST(println) {
     size_t bytes_written = Serial1.println();
     TEST_ASSERT_EQUAL(2, bytes_written);
 }
 
-OTTUNITY_TEST(availableForWrite) {  
+OTTUNITY_TEST(availableForWrite) {
     #if defined(ARDUINO_ARCH_PSOC6)
     /**
      * The internal tx_buffer of cyhal_uart library
      * is at least 128 for CY8CKIT-062S2-AI.
      * TODO: Review this value when integrating new boards.
      */
-    /* The value 128 is the max value. 
+    /* The value 128 is the max value.
        Only when sufficient time has elapsed after writing.*/
     uint8_t expected_writable = 128;
     #elif defined(ARDUINO_ARCH_XMC)
@@ -149,7 +149,7 @@ OTTUNITY_TEST(availableForWrite) {
 }
 
 /**
- * @note The message cannot be longer than the rx_buffer size of the class. 
+ * @note The message cannot be longer than the rx_buffer size of the class.
  *       This depends on the core implementation.
  */
 OTTUNITY_TEST(write_longer_than_writable) {
@@ -175,20 +175,20 @@ OTTUNITY_TEST(read_reply) {
     char expected_msg[] = "All went well so far. We can close now. Bye. Thanks!";
 
     /* Wait for the expected data to be available.
-    A timeout is added to avoid an infinite loop. 
-    That will prevent the teardown to deinit the synch mechanism.
-    And recurrent restart of the test with RX can fail (as the signal
-    will remain high)
-    */
+       A timeout is added to avoid an infinite loop.
+       That will prevent the teardown to deinit the synch mechanism.
+       And recurrent restart of the test with RX can fail (as the signal
+       will remain high)
+     */
     unsigned long time_start_ms = millis();
-    unsigned long timeout_ms = 3000; 
+    unsigned long timeout_ms = 3000;
     while(Serial1.available() < (int)strlen(expected_msg)) {
         if(millis() - time_start_ms >= timeout_ms) {
             TEST_FAIL_MESSAGE("Timeout waiting for reply from UART RX");
             return;
         }
     }
-    
+
     char received_msg[sizeof(expected_msg)] = {0};
     size_t received_msg_len = Serial1.readBytes(received_msg, strlen(expected_msg));
 
@@ -202,7 +202,7 @@ OTTUNITY_TEST(end) {
     TEST_ASSERT_FALSE(Serial1);
     #endif
     /* No assertion. Just checking that this calls
-    does not crash. */
+       does not crash. */
 }
 
 

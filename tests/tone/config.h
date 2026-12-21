@@ -10,7 +10,7 @@
 #elif defined(ARDUINO_KIT_PSE84_AI)
 #define TONE_PIN_OUTPUT 3
 #define TONE_PIN_FEEDBACK 2
-#endif 
+#endif
 
 #if !defined(TONE_PIN_OUTPUT)
 #error "TONE_PIN_OUTPUT is not defined, please define it before compiling"

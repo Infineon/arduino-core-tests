@@ -32,7 +32,7 @@ OTTUNITY_TEST(read_default_vdda_vref_pin) {
     analogReference(DEFAULT);
     int adc_value = analogRead(
         TEST_PIN_ANALOG_IO_VREF); // Make sure that you have selected the
-                                  // correct ADC pin for your board
+    // correct ADC pin for your board
     int expected_value = TEST_ADC_MAX_VALUE;
     TEST_ASSERT_TRUE_MESSAGE(validate_adc_raw_value(expected_value, adc_value),
                              "ADC value is out of the acceptable range");
@@ -61,7 +61,7 @@ OTTUNITY_TEST(read_default_vdda_divider_pin) {
     analogReference(DEFAULT);
     int adc_value = analogRead(
         TEST_PIN_ANALOG_IO_DIVIDER); // Make sure that you have selected the
-                                     // correct ADC pin for your board
+    // correct ADC pin for your board
     int expected_value =
         TEST_ADC_MAX_VALUE /
         2; // Assuming a voltage divider that halves the input voltage

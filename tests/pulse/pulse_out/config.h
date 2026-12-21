@@ -10,7 +10,7 @@
 #elif defined(ARDUINO_KIT_PSE84_AI)
 #define TEST_PIN_PULSE 3
 #define TEST_PIN_SYNC_IO 2
-#endif 
+#endif
 
 #if !defined(TEST_PIN_PULSE)
 #error "TEST_PIN_PULSE is not defined, please define them before compiling"

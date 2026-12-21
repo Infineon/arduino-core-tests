@@ -1,21 +1,21 @@
 /**
- * @brief This test runs some basic check on WiFi station API 
+ * @brief This test runs some basic check on WiFi station API
  * functions which require internet access.
- * 
+ *
  * @details The tested function are those require domain name handling like ping
  * or connection by domain name.
- * 
+ *
  * This test is meant as a happy path verification. Exception and corner/edge cases
- * are not covered in this test. 
- * 
+ * are not covered in this test.
+ *
  * @note The tests need to be run with an access point with internet access.
  */
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include "ottu.hpp"
 
-/** 
- * Add your SSID_NAME and SSID_PASS to the secrets.h file. 
+/**
+ * Add your SSID_NAME and SSID_PASS to the secrets.h file.
  * Ensure that the secrets.h file is placed directly in this directory.
  */
 #include "secrets.h"
@@ -26,32 +26,32 @@ OTTUNITY_TEST(wifi_connect_to_ap) {
 }
 
 /* This IP address variable is declared as global
-because it will be obtained in client_connect_by_hostname, 
-and used by check_host_by_name */
+   because it will be obtained in client_connect_by_hostname,
+   and used by check_host_by_name */
 IPAddress host_ip;
 
 OTTUNITY_TEST(client_connect_by_hostname) {
     WiFiClient client;
     char host_name[] = "google.com";
     uint16_t port = 80;
-    
+
     TEST_ASSERT_FALSE(client.connected());
     TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_UNINITED, client.status());
-    
+
     TEST_ASSERT_TRUE(client.connect(host_name, port));
     TEST_ASSERT_TRUE(client.connected());
     TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_CONNECTED, client.status());
-   
+
     Serial.print("Remote IP: ");
     host_ip = client.remoteIP();
     Serial.print(host_ip.toString().c_str());
     TEST_ASSERT_EQUAL_UINT16(port, client.remotePort());
-    
+
     client.stop();
 }
 
 OTTUNITY_TEST(check_host_by_name) {
-    IPAddress ip; 
+    IPAddress ip;
     IPAddress ip_expected = host_ip;
     /* This domain provides a fix IP for testing */
     const char *hostname = "google.com";
@@ -65,7 +65,7 @@ OTTUNITY_TEST(check_host_by_name) {
 OTTUNITY_TEST(check_dns) {
     IPAddress dns_ip = WiFi.dnsIP(0);
     /* No assertion possible here, as the DNS
-    address is not set upfront */
+       address is not set upfront */
     Serial.print("DNS: ");
     for (int i = 0; i < 4; i++) {
         Serial.print(dns_ip[i], DEC);

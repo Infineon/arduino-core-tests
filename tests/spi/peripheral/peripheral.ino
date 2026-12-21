@@ -2,7 +2,7 @@
  * @brief   This test is used to verify the functionality of the SPI transfer functions.
  *          2 boards are needed with SPI pins of controller board connected to SPI pins of peripheral board.
  *          Also a sync pin is used to synchronize the transfer between controller and peripheral.
- * 
+ *
  * @note    These tests are expected to be executed after peripheral tests are executed.
  *          Make sure no SPI data is being transferred before executing these tests which
  *          may interfere with the test results.
@@ -31,7 +31,7 @@ static uint8_t expectedReceiveBuff[MAX_BUFFER_SIZE] = {0};
 SPIClassPSOC SPI1 = SPIClassPSOC(PIN_SPI_MOSI, PIN_SPI_MISO, PIN_SPI_SCK, TEST_PIN_SPI_SSEL, true);
 #endif
 
-SPIClass *spi_peripheral = &SPI1; 
+SPIClass *spi_peripheral = &SPI1;
 
 OTTUNITY_TEST(spi_synch_setup) {
     pinMode(TEST_PIN_SYNC_IO, INPUT_PULLDOWN);
@@ -40,11 +40,11 @@ OTTUNITY_TEST(spi_synch_setup) {
 
 /**
  * @brief    This test transfers bytes in a loop specified by MAX_TEST_ITERATION to the controller.
- * 
+ *
  * @details  Peripheral increments its previously transmitted byte and sends it to the controller.
  *           The controller increments the previously transmitted byte from controller
  *           and sends it to the peripheral.
- * 
+ *
  * @note     Peripheral initially waits for the controller to pull the sync pin high.
  */
 OTTUNITY_TEST(ping_pong_transfer_byte) {
@@ -52,7 +52,7 @@ OTTUNITY_TEST(ping_pong_transfer_byte) {
     uint8_t testReceiveByte = 0xAA;
     uint8_t expectedReceiveByte = testReceiveByte;
     unsigned long timeout = millis() + 5000;
-    
+
     while (digitalRead(TEST_PIN_SYNC_IO) == LOW) {
         // Wait for the controller to pull the sync pin high
         if (millis() > timeout) {
@@ -74,11 +74,11 @@ OTTUNITY_TEST(ping_pong_transfer_byte) {
 
 /**
  * @brief    This test transfers words in a loop specified by MAX_TEST_ITERATION to the controller.
- * 
+ *
  * @details  Peripheral increments its previously transmitted word and sends it to the controller.
  *           The controller increments the previously transmitted word from controller
  *           and sends it to the peripheral.
- * 
+ *
  * @note     Peripheral initially waits for the controller to pull the sync pin high.
  */
 OTTUNITY_TEST(ping_pong_transfer_word) {
@@ -86,7 +86,7 @@ OTTUNITY_TEST(ping_pong_transfer_word) {
     uint16_t testReceiveWord = 0x4433; // first word read from controller
     uint16_t expectedReceiveWord = testReceiveWord;
     unsigned long timeout = millis() + 5000;
-    
+
     while (digitalRead(TEST_PIN_SYNC_IO) == LOW) {
         // Wait for the controller to pull the sync pin high
         if (millis() > timeout) {
@@ -108,7 +108,7 @@ OTTUNITY_TEST(ping_pong_transfer_word) {
 
 /**
  * @brief    This test transfers a buffer of data specified by MAX_BUFFER_SIZE to the controller.
- * 
+ *
  * @note     Peripheral initially waits for the controller to pull the sync pin high.
  */
 OTTUNITY_TEST(ping_pong_transfer_buffer) {

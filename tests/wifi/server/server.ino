@@ -1,7 +1,7 @@
 /**
  * @brief This test starts a WiFi (TCP) server to which multiple WiFi
  * clients connect and communicate with testing the WiFiServer API functions.
- * 
+ *
  * @details The tests runs the following sequence:
  * - Start the server
  * - Check the server is listening
@@ -15,13 +15,13 @@
  * - Stop the server
  * - Disconnect the WiFi connection
  * - End the WiFi
- * 
+ *
  * This test is meant as a happy path verification. Exception and corner/edge cases
- * are not covered in this test. 
- * 
- * This test is paired in the "client.ino" test, which needs to be executed in 
+ * are not covered in this test.
+ *
+ * This test is paired in the "client.ino" test, which needs to be executed in
  * a second board to operate the clients connecting to this server.
- * 
+ *
  * @note This test must be run before the "client.ino" test.
  */
 #include <WiFi.h>
@@ -45,7 +45,7 @@ OTTUNITY_TEST(check_local_ip) {
 WiFiServer server;
 
 OTTUNITY_TEST(server_begin) {
-    server.begin(80);   
+    server.begin(80);
     TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_LISTENING, server.status());
 }
 
@@ -53,12 +53,12 @@ WiFiClient client;
 
 OTTUNITY_TEST(server_available) {
     /* The boolean operator of a client object
-    is true when the client is connected and it has 
-    data available to be read.*/
+       is true when the client is connected and it has
+       data available to be read.*/
     do {
         /* The available returns a client which is connected
-        and has available data*/
-         client = server.available();
+           and has available data*/
+        client = server.available();
     } while(!client);
 
     TEST_ASSERT_TRUE(client);
@@ -91,7 +91,7 @@ OTTUNITY_TEST(server_client_write) {
 
     size_t written_bytes = client.write(msg[0]);
     TEST_ASSERT_EQUAL_INT(1, written_bytes);
-    
+
     written_bytes = client.write((const uint8_t *)&msg[1], strlen(msg) - 1);
     TEST_ASSERT_EQUAL_INT(strlen(msg) - 1, written_bytes);
 
@@ -100,7 +100,7 @@ OTTUNITY_TEST(server_client_write) {
 }
 
 OTTUNITY_TEST(server_client_read_print) {
-    const char expected_prompt[] = ">> "; 
+    const char expected_prompt[] = ">> ";
     const char expected_msg[] = "print from client!\r\n";
     char rcvd_msg[32] = {0};
 
@@ -111,7 +111,7 @@ OTTUNITY_TEST(server_client_read_print) {
     TEST_ASSERT_EQUAL_STRING(expected_prompt, rcvd_msg);
 
     memset(rcvd_msg, 0, sizeof(rcvd_msg));
-    
+
     read_bytes = client.read((uint8_t *)rcvd_msg, strlen(expected_msg));
     TEST_ASSERT_EQUAL_INT(strlen(expected_msg), read_bytes);
     TEST_ASSERT_EQUAL_STRING(expected_msg, rcvd_msg);
@@ -129,14 +129,14 @@ OTTUNITY_TEST(server_print_to_all_clients) {
 
     size_t written_bytes = server.print(msg_a);
     TEST_ASSERT_EQUAL_INT(strlen(msg_a), written_bytes);
-    
+
     written_bytes = server.println(msg_b);
     TEST_ASSERT_EQUAL_INT(strlen(msg_b) + strlen("\r\n"), written_bytes);
 }
 
 OTTUNITY_TEST(server_client_stop) {
     /* Wait until the first client is disconnected
-    from the other side */
+       from the other side */
     while(server.connectedSize() > 1) { }
 
     TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_DELETED, client.status());

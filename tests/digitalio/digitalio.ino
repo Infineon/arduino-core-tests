@@ -1,6 +1,6 @@
-/** 
+/**
  * This test is used to verify the functionality of the Digital IO module.
- * only one board is needed with TEST_PIN_DIGITAL_IO_OUTPUT pin connected to 
+ * only one board is needed with TEST_PIN_DIGITAL_IO_OUTPUT pin connected to
  * TEST_PIN_DIGITAL_IO_INPUT pin for the test cases to work as expected.
  */
 
@@ -12,7 +12,7 @@
 #include "config.h"
 #endif
 
-const uint8_t INVALID_PIN = 255; 
+const uint8_t INVALID_PIN = 255;
 
 volatile bool interrupt_triggered = false;
 
@@ -22,7 +22,7 @@ void test_pin_interrupt_handler() {
 
 /**
  * @brief This test is to verify digitalWrite and digitalRead functions when input pin is set to INPUT mode.
- * 
+ *
  * @note: Assumption is made that TEST_PIN_DIGITAL_IO_OUTPUT is connected to TEST_PIN_DIGITAL_IO_INPUT
  *       for the test cases to work as expected.
  */
@@ -40,7 +40,7 @@ OTTUNITY_TEST(read_write_input_normal)
 
 /**
  * @brief This test is to verify when input pin is set to INPUT_PULLUP mode.
- * 
+ *
  * @note: Assumption is made that TEST_PIN_DIGITAL_IO_OUTPUT is connected to TEST_PIN_DIGITAL_IO_INPUT
  *       for the test cases to work as expected.
  */
@@ -60,7 +60,7 @@ OTTUNITY_TEST(read_write_input_pullup) {
 
 /**
  * @brief This test is to verify when input pin is set to INPUT_PULLDOWN mode.
- * 
+ *
  * @note: Assumption is made that TEST_PIN_DIGITAL_IO_OUTPUT is connected to TEST_PIN_DIGITAL_IO_INPUT
  *       for the test cases to work as expected.
  */
@@ -80,7 +80,7 @@ OTTUNITY_TEST(read_write_input_pulldown) {
 
 /**
  * @brief This test is to verify digitalWrite and digitalRead functions when output pin is set to OPENDRAIN mode.
- * 
+ *
  * @note: Assumption is made that TEST_PIN_DIGITAL_IO_OUTPUT is connected to TEST_PIN_DIGITAL_IO_INPUT
  *       for the test cases to work as expected.
  */
@@ -90,7 +90,7 @@ OTTUNITY_TEST(read_write_output_opendrain) {
 
     TEST_ASSERT_EQUAL_MESSAGE(LOW, digitalRead(TEST_PIN_DIGITAL_IO_INPUT), "Input Pin should be set to LOW initially");
 
-    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH); 
+    digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH);
     // Skip assert as it may not be set to HIGH due to open-drain configuration
 
     digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, LOW);
@@ -99,7 +99,7 @@ OTTUNITY_TEST(read_write_output_opendrain) {
 
 /**
  * @brief Test invalid pin number handling in pinMode
-*/
+ */
 OTTUNITY_TEST(mode_invalid_pin) {
     pinMode(INVALID_PIN, OUTPUT);
     // No assertion as pinMode doesn't return a value, but ensure no crash
@@ -107,7 +107,7 @@ OTTUNITY_TEST(mode_invalid_pin) {
 
 /**
  * @brief Test invalid pin mode
-*/
+ */
 OTTUNITY_TEST(mode_invalid_mode) {
     pinMode(TEST_PIN_DIGITAL_IO_INPUT, 255);
     // No assertion as pinMode doesn't return a value, but ensure no crash
@@ -115,7 +115,7 @@ OTTUNITY_TEST(mode_invalid_mode) {
 
 /**
  * @brief Test invalid pin number handling in digitalWrite
-*/
+ */
 OTTUNITY_TEST(write_invalid_pin) {
     digitalWrite(INVALID_PIN, HIGH);
     // No assertion as digitalWrite doesn't return a value, but ensure no crash
@@ -123,21 +123,21 @@ OTTUNITY_TEST(write_invalid_pin) {
 
 /**
  * @brief Test invalid pin number handling in digitalRead
-*/
+ */
 OTTUNITY_TEST(read_invalid_pin) {
     TEST_ASSERT_EQUAL_MESSAGE(LOW, digitalRead(INVALID_PIN), "Should return LOW for invalid pin");
 }
 
 /**
- * @brief Test switching pinmode from OUTPUT to INPUT_PULLUP. 
+ * @brief Test switching pinmode from OUTPUT to INPUT_PULLUP.
  * Here an interrupt is attached to the input pin to check if it gets triggered on state change.
  * This is to ensure that when the init pin value remains unchanged, underlying reconfigure function is used and there is no state change.
- * 
+ *
  *  @note: Assumption is made that TEST_PIN_DIGITAL_IO_OUTPUT is connected to TEST_PIN_DIGITAL_IO_INPUT
  *       for the test cases to work as expected.
  */
 
-OTTUNITY_TEST(switch_input_output) {    
+OTTUNITY_TEST(switch_input_output) {
     pinMode(TEST_PIN_DIGITAL_IO_OUTPUT, OUTPUT);
     pinMode(TEST_PIN_DIGITAL_IO_INPUT, INPUT);
     digitalWrite(TEST_PIN_DIGITAL_IO_OUTPUT, HIGH);

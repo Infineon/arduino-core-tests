@@ -1,7 +1,7 @@
 /**
- * @brief This test creates a WiFi (TCP) client and connects to a WiFi server 
+ * @brief This test creates a WiFi (TCP) client and connects to a WiFi server
  * and communicates with testing the WiFiClient API functions.
- * 
+ *
  * @details The tests runs the following sequence:
  * - Connect to the access point created by the test_wifi_ap.cpp test
  * - Check the local IP address
@@ -15,13 +15,13 @@
  * - Stop the first client
  * - Waits for the server to disconnect
  * - Disconnect the wifi connection and end the WiFi
- * 
+ *
  * This test is meant as a happy path verification. Exception and corner/edge cases
- * are not covered in this test. 
- * 
- * This test is paired in the "server.ino" test, which needs to be executed in 
+ * are not covered in this test.
+ *
+ * This test is paired in the "server.ino" test, which needs to be executed in
  * a second board to provide the server to which the client connects to.
- * 
+ *
  * @note This test must be run after the "server.ino" test.
  */
 
@@ -30,9 +30,9 @@
 #include "ottu.hpp"
 
 OTTUNITY_TEST(wifi_connect_to_ap) {
-   /* This AP is created by the test_wifi_ap.
-    Currently the test tools does provide NOT a way to and synch multitest. 
-    It has only be validated manually. */
+    /* This AP is created by the test_wifi_ap.
+       Currently the test tools does provide NOT a way to and synch multitest.
+       It has only be validated manually. */
     int result = WL_IDLE_STATUS;
     const uint32_t start_ms = millis();
     /* The server board may still be starting its AP. */
@@ -56,7 +56,7 @@ OTTUNITY_TEST(check_local_ip) {
 WiFiClient client;
 
 OTTUNITY_TEST(client_connect) {
-    /** 
+    /**
      * TODO: This will be replaced for gateway address.
      */
     IPAddress ip(192, 168, 0, 1);
@@ -75,7 +75,7 @@ OTTUNITY_TEST(client_write) {
 
     size_t written_bytes = client.write(msg[0]);
     TEST_ASSERT_EQUAL_INT(1, written_bytes);
-    
+
     written_bytes = client.write((const uint8_t *)&msg[1], strlen(msg) - 1);
     TEST_ASSERT_EQUAL_INT(strlen(msg) - 1, written_bytes);
 }
@@ -91,12 +91,12 @@ OTTUNITY_TEST(client_read) {
     TEST_ASSERT_EQUAL_CHAR(expected_msg[0],rcvd_msg[0]);
 
     int read_bytes = client.read((uint8_t *)&rcvd_msg[1], strlen(expected_msg) - 1);
-    
+
     TEST_ASSERT_EQUAL_INT(strlen(expected_msg) - 1, read_bytes);
     TEST_ASSERT_EQUAL_STRING(expected_msg, rcvd_msg);
 
     /* Check the client is still connected */
-    TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_CONNECTED, client.status()); 
+    TEST_ASSERT_EQUAL_UINT8(SOCKET_STATUS_CONNECTED, client.status());
 }
 
 OTTUNITY_TEST(client_print) {
@@ -116,7 +116,7 @@ OTTUNITY_TEST(client_print) {
 WiFiClient client2;
 
 OTTUNITY_TEST(client2_connect) {
-    /** 
+    /**
      * TODO: This will be replaced for gateway address.
      */
     IPAddress ip(192, 168, 0, 1);
@@ -142,7 +142,7 @@ OTTUNITY_TEST(client_read_all_clients) {
 
     /* Wait for the client to have available data */
     while(client2.available() < (int)strlen(expected_msg)) { }
-    
+
     /* We leave 4 bytes left unread for the next tests */
     const char expected_msg2[] = "konnichiwa all client";
     read_bytes = client2.read((uint8_t *)rcvd_msg, strlen(expected_msg2));
@@ -153,8 +153,8 @@ OTTUNITY_TEST(client_read_all_clients) {
 OTTUNITY_TEST(client_peek_flush) {
     /* 4 bytes should be left unread from the previous reception */
     TEST_ASSERT_EQUAL_INT(4, client2.available());
-    TEST_ASSERT_EQUAL_CHAR('s', client2.peek());   
-    TEST_ASSERT_EQUAL_INT(4, client2.available());   
+    TEST_ASSERT_EQUAL_CHAR('s', client2.peek());
+    TEST_ASSERT_EQUAL_INT(4, client2.available());
     client2.flush();
     TEST_ASSERT_EQUAL_INT(0, client2.available());
 }
@@ -168,7 +168,7 @@ OTTUNITY_TEST(client_stop) {
 OTTUNITY_TEST(client_server_disconnect) {
 
     TEST_ASSERT_TRUE(client2.connected());
-    /**  
+    /**
      * Wait for the server to disconnect.
      * The disconnect callback will stop the client
      */

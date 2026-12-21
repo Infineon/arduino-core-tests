@@ -1,9 +1,9 @@
 /**
  * @details This test suite verifies the functionality of the `pulseIn` and `pulseInLong` APIs.
- *      The test requires TEST_PIN_PULSE of the pulse_out board connected to the TEST_PIN_PULSE board2 and additionally 
- *      TEST_PIN_SYNC_IO of the pulse_out board connected to the TEST_PIN_PULSE board2 inorder to synchronize the pulse 
+ *      The test requires TEST_PIN_PULSE of the pulse_out board connected to the TEST_PIN_PULSE board2 and additionally
+ *      TEST_PIN_SYNC_IO of the pulse_out board connected to the TEST_PIN_PULSE board2 inorder to synchronize the pulse
  *      generation and measurement.
- * 
+ *
  * @note The pulse_out test shall be started first before the pulse_in tests for proper synchronization.
  *       The pulse_out test will generate the pulses and the pulse_in test will measure them using PulseIn APIs.
  */
@@ -77,7 +77,7 @@ OTTUNITY_TEST(high_pulse_long_duration) {
 
     // Validate the pulse duration within tolerance
     float tolerance = TOLERANCE_DURATION_PERCENTAGE * test_duration_us / 100.0f;
-    TEST_ASSERT_FLOAT_WITHIN(tolerance, test_duration_us, measured_pulse_us);  
+    TEST_ASSERT_FLOAT_WITHIN(tolerance, test_duration_us, measured_pulse_us);
 }
 
 OTTUNITY_TEST(low_pulse_long_duration) {
