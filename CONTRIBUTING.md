@@ -9,10 +9,40 @@ scope, intent, and approach.
 1. Start by aligning on scope through a GitHub [issue](https://github.com/Infineon/arduino-core-tests/issues).
 2. Follow the design guidelines in the [README](./README.md#contributing) when adding or modifying tests.
 3. Follow the [commit message conventions](#commit-message-conventions) below.
-4. Ensure your changes pass the CI checks.
-5. Follow the [Code of Conduct](./CODE_OF_CONDUCT.md) in all interactions.
-6. Submit your changes via a GitHub [pull request](https://github.com/Infineon/arduino-core-tests/pulls).
-7. Be ready to iterate on your changes based on feedback from maintainers and the community.
+4. Install and run the [pre-commit checks](#pre-commit-checks).
+5. Ensure your changes pass the CI checks.
+6. Follow the [Code of Conduct](./CODE_OF_CONDUCT.md) in all interactions.
+7. Submit your changes via a GitHub [pull request](https://github.com/Infineon/arduino-core-tests/pulls).
+8. Be ready to iterate on your changes based on feedback from maintainers and the community.
+
+## Pre-commit Checks
+
+The repository uses [pre-commit](https://pre-commit.com/) to run commit-message
+validation, Uncrustify formatting checks, and codespell on changed files before
+commits are created. Install Python, Node.js, and Uncrustify, then install
+pre-commit and its hooks:
+
+```bash
+python -m pip install pre-commit
+pre-commit install --install-hooks
+pre-commit install --hook-type commit-msg --install-hooks
+```
+
+The codespell hook installs its own environment. The commit-message hook uses
+`npx` to run commitlint, so Node.js and access to npm are required.
+
+To run all checks manually:
+
+```bash
+pre-commit run --all-files
+```
+
+The commit-message check runs automatically when you create a commit.
+The formatting hook checks C/C++ and Arduino test files in `tests/` with
+the [Uncrustify configuration](./.uncrustify.cfg); format code to match that
+configuration before committing.
+Commit messages must follow the [conventions](#commit-message-conventions)
+below, including the 78-character line limit and `Signed-off-by:` trailer.
 
 ## Commit Message Conventions
 
