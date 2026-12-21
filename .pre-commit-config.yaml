@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: uncrustify
+        name: Check test formatting with Uncrustify
+        entry: uncrustify --check -c .uncrustify.cfg -l CPP
+        language: system
+        files: ^tests/.*\.(c|cc|cpp|cxx|h|hh|hpp|hxx|ino)$
+      - id: commitlint
+        name: Validate commit message
+        entry: npx --yes --package @commitlint/cli commitlint --config commitlint.config.js --edit
+        language: system
+        stages: [commit-msg]
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.1
+    hooks:
+      - id: codespell
+        name: Spellcheck changed files with codespell
