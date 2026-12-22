@@ -1,18 +1,18 @@
 /**
- * @brief This test will establish a connection as a WiFi station with a WiFi 
+ * @brief This test will establish a connection as a WiFi station with a WiFi
  * access point.
- * 
+ *
  * @details It validates the basic settings for a connected WiFi station.
- * This test is meant as a happy path verification of the API functions for 
- * station mode. 
- * 
- * Exception and corner/edge cases are not covered in this test. 
- * 
+ * This test is meant as a happy path verification of the API functions for
+ * station mode.
+ *
+ * Exception and corner/edge cases are not covered in this test.
+ *
  * This test is paired with the "ap.ino" test, which
- * running on a second board will provide the access point to which 
- * the board running this tests connects to. 
- * 
- * @note This test must be run after the "ap.ino" test. 
+ * running on a second board will provide the access point to which
+ * the board running this tests connects to.
+ *
+ * @note This test must be run after the "ap.ino" test.
  */
 #include <WiFi.h>
 #include "ottu.hpp"
@@ -20,12 +20,12 @@
 /**
  * @brief Scan available WiFi networks and searches for the expected SSID
  *        of the access point created by the "test_wifi_ap.cpp" test.
- * 
+ *
  * @details Once the SSID is found, it also checks the BSSID, RSSI and encryption type.
- * 
- * @note The test rssi assert expects that the station and the access point are physically closed 
+ *
+ * @note The test rssi assert expects that the station and the access point are physically closed
  *       to each other (as they would be in a hardware-in-the-loop setup)
- * 
+ *
  * @note The scan is repeated for up to 10 seconds. If the SSID is not found
  *       by then, the subsequent test requiring a established connection will fail.
  */
@@ -52,7 +52,7 @@ OTTUNITY_TEST(scan_networks) {
     uint8_t bssid[6];
     WiFi.BSSID(net_index, bssid);
     /* No assertion possible here, as the
-    device address is not known upfront */
+       device address is not known upfront */
     Serial.print("BSSID: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(bssid[i], HEX);
@@ -71,8 +71,8 @@ OTTUNITY_TEST(scan_networks) {
 
 OTTUNITY_TEST(config_ip_static) {
     /* The settings of these values
-    will be evaluated after beginAP()
-    with the corresponding getter functions. */
+       will be evaluated after beginAP()
+       with the corresponding getter functions. */
     IPAddress local_ip(12, 34, 56, 111);
     IPAddress dns_server(4, 4, 4, 4);
     IPAddress gateway(12, 34, 56, 78);
@@ -82,7 +82,7 @@ OTTUNITY_TEST(config_ip_static) {
 
 OTTUNITY_TEST(connect_to_ap) {
     /* This AP is created by the test_wifi_ap.
-       Currently the test tools does NOT provide a way to and synch multitest. 
+       Currently the test tools does NOT provide a way to and synch multitest.
        It has only be validated manually. */
     int result = WiFi.begin("arduino-wifi-ap", "wifi-ap-password");
     TEST_ASSERT_EQUAL_INT(WL_CONNECTED, result);
@@ -96,7 +96,7 @@ OTTUNITY_TEST(check_mac_address) {
     uint8_t mac[6];
     WiFi.macAddress(mac);
     /* No assertion possible here, as the
-    device address is not known upfront */
+       device address is not known upfront */
     Serial.print("MAC address: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(mac[i], HEX);
@@ -147,7 +147,7 @@ OTTUNITY_TEST(check_bssid) {
     uint8_t bssid[6];
     WiFi.BSSID(bssid);
     /* No assertion possible here, as the
-    device address is not known upfront */
+       device address is not known upfront */
     Serial.print("BSSID: ");
     for (int i = 0; i < 6; i++) {
         Serial.print(bssid[i], HEX);
@@ -159,9 +159,9 @@ OTTUNITY_TEST(check_bssid) {
 
 /**
  * @brief Check the rssi level of the access point.
- * 
+ *
  * @note The tests requires the access point board and the station to be a few cm apart.
- *       This is assumed to be the case in a hardware-in-the-loop setup. 
+ *       This is assumed to be the case in a hardware-in-the-loop setup.
  */
 OTTUNITY_TEST(check_rssi) {
     int32_t rssi = WiFi.RSSI();
