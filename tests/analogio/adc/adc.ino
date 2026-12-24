@@ -7,10 +7,17 @@
  * Each test is enabled by its corresponding TEST_PIN_ANALOG_IO_* definition.
  */
 
-#include "config.h"
+
 #include "ottu.hpp"
+#include <stdio.h>
 
 #define TOLERANCE 100
+
+#if !defined(TEST_ADC_MAX_VALUE) || \
+    !defined(TEST_ADC_RESOLUTION) || \
+    !defined(ADC_REFERENCE)
+#include "config.h"
+#endif
 
 /**
  * @brief Validates if the actual ADC value is within the acceptable range of
@@ -26,16 +33,22 @@ static bool validate_adc_raw_value(int expected_value, int actual_value) {
            (expected_value + TOLERANCE) > actual_value;
 }
 
+OTTUNITY_TEST_TEAR_DOWN() {
+    analogReadResolution(TEST_ADC_RESOLUTION);
+}
+
 #ifdef TEST_PIN_ANALOG_IO_VREF
 
-OTTUNITY_TEST(read_default_vdda_vref_pin) {
-    analogReference(DEFAULT);
-    int adc_value = analogRead(
-        TEST_PIN_ANALOG_IO_VREF); // Make sure that you have selected the
-    // correct ADC pin for your board
+OTTUNITY_TEST(read_default_adc_reference_vdda_vref_pin) {
+    analogReference(ADC_REFERENCE);
+    int adc_value = analogRead(TEST_PIN_ANALOG_IO_VREF);
     int expected_value = TEST_ADC_MAX_VALUE;
+    char error_message[80];
+
+    snprintf(error_message, sizeof(error_message),
+             "Expected: %d, measured: %d", expected_value, adc_value);
     TEST_ASSERT_TRUE_MESSAGE(validate_adc_raw_value(expected_value, adc_value),
-                             "ADC value is out of the acceptable range");
+                             error_message);
 
     const int resolutions[] = {8, 10, 12};
     const int num_resolutions = sizeof(resolutions) / sizeof(resolutions[0]);
@@ -47,9 +60,11 @@ OTTUNITY_TEST(read_default_vdda_vref_pin) {
         adc_value = analogRead(TEST_PIN_ANALOG_IO_VREF);
 
         int expected_value = (1 << resolution) - 1; // 2^resolution - 1
+        snprintf(error_message, sizeof(error_message),
+                 "Expected: %d, measured: %d", expected_value, adc_value);
         TEST_ASSERT_TRUE_MESSAGE(
             validate_adc_raw_value(expected_value, adc_value),
-            "ADC value is out of the acceptable range");
+            error_message);
     }
 }
 
@@ -58,15 +73,15 @@ OTTUNITY_TEST(read_default_vdda_vref_pin) {
 #ifdef TEST_PIN_ANALOG_IO_DIVIDER
 
 OTTUNITY_TEST(read_default_vdda_divider_pin) {
-    analogReference(DEFAULT);
-    int adc_value = analogRead(
-        TEST_PIN_ANALOG_IO_DIVIDER); // Make sure that you have selected the
-    // correct ADC pin for your board
-    int expected_value =
-        TEST_ADC_MAX_VALUE /
-        2; // Assuming a voltage divider that halves the input voltage
+    analogReference(ADC_REFERENCE);
+    int adc_value = analogRead(TEST_PIN_ANALOG_IO_DIVIDER);
+    int expected_value = TEST_ADC_MAX_VALUE / 2;
+    char error_message[80];
+
+    snprintf(error_message, sizeof(error_message),
+             "Expected: %d, measured: %d", expected_value, adc_value);
     TEST_ASSERT_TRUE_MESSAGE(validate_adc_raw_value(expected_value, adc_value),
-                             "ADC value is out of the acceptable range");
+                             error_message);
 
     const int resolutions[] = {8, 10, 12};
     const int num_resolutions = sizeof(resolutions) / sizeof(resolutions[0]);
@@ -80,9 +95,11 @@ OTTUNITY_TEST(read_default_vdda_divider_pin) {
         int expected_value = (1 << resolution) - 1; // 2^resolution - 1
         expected_value /= 2;
 
+        snprintf(error_message, sizeof(error_message),
+                 "Expected: %d, measured: %d", expected_value, adc_value);
         TEST_ASSERT_TRUE_MESSAGE(
             validate_adc_raw_value(expected_value, adc_value),
-            "ADC value is out of the acceptable range");
+            error_message);
     }
 }
 
@@ -91,11 +108,14 @@ OTTUNITY_TEST(read_default_vdda_divider_pin) {
 #ifdef TEST_PIN_ANALOG_IO_GND
 
 OTTUNITY_TEST(read_default_gnd_pin) {
-    analogReference(DEFAULT);
+    analogReference(ADC_REFERENCE);
     int adc_value = analogRead(TEST_PIN_ANALOG_IO_GND);
     int expected_value = 0;
+    char error_message[80];
+    snprintf(error_message, sizeof(error_message),
+             "Expected: %d, measured: %d", expected_value, adc_value);
     TEST_ASSERT_TRUE_MESSAGE(validate_adc_raw_value(expected_value, adc_value),
-                             "ADC value is out of the acceptable range");
+                             error_message);
 }
 
 #endif // TEST_PIN_ANALOG_IO_GND
